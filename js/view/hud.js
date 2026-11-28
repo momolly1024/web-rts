@@ -94,7 +94,7 @@
       text($('clock'), Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
       text($('btn-pause'), t(app.paused ? 'hud.resume' : 'hud.pause'));
       $('btn-surrender').disabled = app.world.over || app.world.tick === 0;
-      text($('btn-fullscreen'), t(RTS.fullscreen.active(document) ? 'hud.exitFullscreen' : 'hud.fullscreen'));
+      updateFullscreen();
       text($('difficulty-name'), t('difficulty.' + app.ai.difficulty));
       text($('btn-sound'), t(app.sound.enabled() ? 'hud.soundOn' : 'hud.soundOff'));
       civs.update();
@@ -164,10 +164,33 @@
       text($('queue-note'), stalled ? t('queue.stalled') : queue.length ? t('queue.active') : '');
     }
 
+    var chips = RTS.selectionChips.create($('sel-groups'));
+
+    // 圖示按鈕：文字只放在浮動提示與輔助標籤
+    function updateFullscreen() {
+      var button = $('btn-fullscreen'), on = RTS.fullscreen.active(document);
+      var label = t(on ? 'hud.exitFullscreen' : 'hud.fullscreen');
+      button.classList.toggle('on', on);
+      if (button.title === label) return;
+      button.title = label;
+      button.setAttribute('aria-label', label);
+    }
+
+    // 按鈕、集結點提示或視窗大小改變時，重新檢查指令區是否放得下
+    var fitSig = null;
+    function fitActions() {
+      var sig = [actionSig, t('hud.fullscreen'), window.innerWidth, window.innerHeight, $('sel-rally').textContent,
+        current.map(function (a) { return a.label + a.cost + !!a.hidden; }).join()].join('|');
+      if (sig === fitSig) return;
+      fitSig = sig;
+      RTS.panelFit.fit($('command'));
+    }
+
     function updateInfo() {
       var info = RTS.actions.describe(app);
       text($('sel-title'), info.title);
       text($('sel-rally'), RTS.actions.rallyNote(app));
+      chips(info.groups, RTS.data.players[app.human]);
       var body = $('sel-body');
       var joined = info.lines.join('\n');
       if (body.textContent !== joined) body.textContent = joined;
@@ -309,6 +332,7 @@
         updateIdle();
         updateInfo();
         updateActions();
+        fitActions();
         updateQueue();
         updateHint();
         if (toastTimer > 0 && (toastTimer -= dt) <= 0) $('toast').classList.remove('show');

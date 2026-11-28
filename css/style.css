@@ -54,7 +54,11 @@ button:disabled, button[aria-disabled="true"] { opacity: 0.45; cursor: not-allow
 #topbar nav { display: flex; gap: 8px; }
 #topbar nav button { white-space: nowrap; }
 /* 上方列放不下第七顆按鈕，全螢幕固定在右上角、上方列下面 */
-#btn-fullscreen { position: fixed; top: 56px; right: 8px; padding: 3px 8px; font-size: 13px; background: var(--oak); }
+#btn-fullscreen { position: fixed; top: 56px; right: 8px; padding: 5px; line-height: 0; background: var(--oak); }
+#btn-fullscreen[hidden] { display: none; }
+#btn-fullscreen svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+#btn-fullscreen .exit, #btn-fullscreen.on .enter { display: none; }
+#btn-fullscreen.on .exit { display: inline; }
 #topbar dt, #topbar dd, #clock { white-space: nowrap; }
 #civ-badge {
   position: fixed; top: 56px; left: 8px; padding: 2px 8px; font-size: 13px;
@@ -98,6 +102,29 @@ h2 { font-size: 22px; color: var(--brass); }
 .action .label { font-weight: 700; }
 .action .cost { font-size: 12px; opacity: 0.85; }
 .action.active { background: var(--oak); outline: 2px solid var(--vellum); }
+
+/* 多選摘要：圖示加數量，多欄排列 */
+#sel-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 4px; margin-top: 4px; }
+#sel-groups:empty { display: none; }
+.chip {
+  display: flex; align-items: center; justify-content: center; gap: 1px; height: 28px;
+  background: var(--slate); border-radius: 3px; font-size: 12px; white-space: nowrap;
+}
+.chip canvas { width: 22px; height: 22px; }
+
+/* 指令按鈕放不下時由 panel-fit.js 逐級加上，越後面越緊；花費一直看得到，直到最後一級 */
+#command.dense, #command.denser, #command.densest { gap: 3px; }
+#command.dense #actions { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 3px; }
+#command.dense .action { min-height: 0; padding: 2px 4px !important; font-size: 12px; line-height: 1.15; column-gap: 4px; }
+#command.dense .action .cost { font-size: 10px; }
+#command.dense #sel-rally { font-size: 12px; padding: 1px 8px; }
+#command.denser #actions { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+#command.denser .action { font-size: 11px; line-height: 1.1; }
+#command.denser .action kbd { min-width: 16px; padding: 0 2px; font-size: 10px; }
+#command.denser .action .cost { font-size: 9px; }
+#command.densest .action { grid-template-columns: auto minmax(0, 1fr); font-size: 10px; align-content: center; }
+#command.densest .action .cost { display: none; }
+#command.densest .action .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 #hint, #toast {
   position: fixed; left: 50%; transform: translateX(-50%); pointer-events: none;
@@ -236,7 +263,8 @@ h2 { font-size: 22px; color: var(--brass); }
     position: fixed; top: 56px; right: 8px; flex-wrap: wrap; justify-content: flex-end;
     max-width: calc(100% - 330px);
   }
-  #topbar nav #btn-fullscreen { position: static; background: var(--slate); }
+  #topbar nav #btn-fullscreen { position: static; padding: 2px 5px; background: var(--slate); }
+  #topbar nav #btn-fullscreen svg { width: 18px; height: 18px; }
   #hint { top: 124px; }
 }
 
@@ -262,12 +290,12 @@ h2 { font-size: 22px; color: var(--brass); }
   }
   #difficulty .prefix { display: inline; }
   #btn-sound { position: fixed; top: 84px; right: 8px; padding: 2px 8px; font-size: 12px; background: var(--oak); }
-  #btn-fullscreen { top: 112px; font-size: 12px; padding: 2px 8px; }
+  #btn-fullscreen { top: 112px; padding: 3px; }
   #hint { top: 86px; }
   #toast { bottom: 270px; }      /* 讓開左下角的閒置村民按鈕與右下角小地圖 */
   #minimap { width: 124px; height: 76px; right: 8px; }
   #panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 4px; }
-  #sel-body { display: none; }
+  #sel-body, #sel-groups { display: none; }
   h2 { font-size: 17px; }
   #actions { grid-template-columns: repeat(3, 1fr); gap: 3px; }
   .action {
@@ -275,7 +303,8 @@ h2 { font-size: 22px; color: var(--brass); }
     min-height: 38px; padding: 2px 4px !important;
   }
   .action .cost { font-size: 10px; }
-  .action kbd { display: none; }
+  .action kbd, #command.denser .action kbd { display: none; }
+  #command.densest .action { grid-template-columns: minmax(0, 1fr); }
   .dialog { padding: 18px 16px; }
 }
 

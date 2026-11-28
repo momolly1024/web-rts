@@ -337,8 +337,10 @@
       sel.forEach(function (e) { counts[e.type] = (counts[e.type] || 0) + 1; });
       return {
         title: t('selection.many', { count: sel.length }),
-        lines: Object.keys(counts).map(function (type) {
-          return t('selection.countLine', { name: unitName(app.world, app.human, type), count: counts[type] });
+        lines: [],
+        groups: Object.keys(counts).map(function (type) {
+          var label = t('selection.countLine', { name: unitName(app.world, app.human, type), count: counts[type] });
+          return { type: type, count: counts[type], label: label };
         })
       };
     }

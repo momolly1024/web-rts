@@ -377,7 +377,8 @@ sound off, and the choice is remembered.
 | P, Space | Pause and resume |
 | F1 | Help |
 | "Surrender" in the top bar | After a confirmation, lose at once and see the achievements |
-| "Fullscreen" at the top right | Enter or leave fullscreen (Esc also leaves); hidden if the browser cannot |
+| Fullscreen icon at the top right | Enter or leave fullscreen (Esc also leaves); hidden if the browser cannot |
+| Several units selected | One icon and count per type at the bottom left (hover for the name); command buttons shrink to fit |
 | Click an item in the queue | Cancel training or research and get a refund |
 
 ## Roadmap
@@ -471,6 +472,8 @@ js/view/                Rendering and input
   tooltip.js            Hover box for command buttons
   civ-picker.js         Cards for each people, emblems, on-field label and top bar color
   fullscreen.js         Fullscreen toggle
+  selection-chips.js    Icon summary for multiple selection
+  panel-fit.js          Shrinks command buttons to fit
   sound-events.js       Which sounds the current frame should make
   sound.js              Synthesized sound effects and the on/off setting
   hud.js                Top bar, panel, dialogs

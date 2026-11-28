@@ -27,7 +27,10 @@
       <button type="button" id="btn-help" data-i18n="hud.help"></button>
       <button type="button" id="btn-restart" data-i18n="hud.restart"></button>
       <button type="button" id="btn-surrender" data-i18n="hud.surrender"></button>
-      <button type="button" id="btn-fullscreen" hidden></button>
+      <button type="button" id="btn-fullscreen" hidden>
+        <svg class="enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>
+        <svg class="exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg>
+      </button>
       <button type="button" id="btn-lang" class="lang" data-i18n="lang.switch" data-i18n-aria="lang.label"></button>
     </nav>
   </header>
@@ -48,6 +51,7 @@
     <section id="selection">
       <h2 id="sel-title"></h2>
       <p id="sel-body"></p>
+      <div id="sel-groups"></div>
     </section>
     <section id="production">
       <div id="queue"></div>
@@ -162,6 +166,8 @@
   <script src="js/view/sound-events.js"></script>
   <script src="js/view/sound.js"></script>
   <script src="js/view/fullscreen.js"></script>
+  <script src="js/view/selection-chips.js"></script>
+  <script src="js/view/panel-fit.js"></script>
   <script src="js/view/hud.js"></script>
   <script src="js/view/input.js"></script>
   <script src="js/view/cursor.js"></script>
