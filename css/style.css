@@ -228,6 +228,15 @@ h2 { font-size: 22px; color: var(--brass); }
   .action .cost { font-size: 11px; }
 }
 
+/* 中等寬度的上方列放不下全部按鈕，按鈕改浮在上方列下方右側（左邊留給民族標示） */
+@media (min-width: 621px) and (max-width: 1260px) {
+  #topbar nav {
+    position: fixed; top: 56px; right: 8px; flex-wrap: wrap; justify-content: flex-end;
+    max-width: calc(100% - 330px);
+  }
+  #hint { top: 124px; }
+}
+
 @media (max-width: 800px) {
   #clock, #btn-help { display: none; }
   #topbar nav { margin-left: auto; }

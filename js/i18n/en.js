@@ -175,6 +175,7 @@
     'tip.cost': 'Cost: {list}',
 
     'hud.alert': 'Under attack',
+    'hud.surrender': 'Surrender',
     'hud.alertTitle': 'Go to the fight (Enter)',
     'alert.toast': 'Under attack! Press Enter to go there',
     'error.cannotFish': "Can't fish there",
@@ -260,6 +261,9 @@
     'overlay.victory': 'Victory',
     'overlay.victoryNote': 'The enemy town center has been destroyed.',
     'overlay.defeat': 'Defeat',
+    'overlay.surrender': 'Surrender?',
+    'overlay.surrenderNote': 'Surrendering ends the game as a defeat.',
+    'overlay.surrenderedNote': 'You surrendered.',
     'achievement.title': 'Achievements',
     'achievement.sheep': '{count} sheep became your property (better than {percent}% of players)',
     'achievement.blitz': 'Blitz: won within {count} minutes',
@@ -285,6 +289,7 @@
     'button.resume': 'Resume',
     'button.newGame': 'Start new game',
     'button.ok': 'OK',
+    'button.surrender': 'Surrender',
     'button.playAgain': 'Play again',
     'button.restart': 'Restart',
 

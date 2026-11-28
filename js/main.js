@@ -99,6 +99,17 @@
     app.hud.showOverlay('restart');
   };
 
+  // 投降先開確認視窗；還沒開局時沒有東西可投降
+  app.askSurrender = function () {
+    if (app.world.over || app.world.tick === 0) return;
+    app.paused = true;
+    app.hud.showOverlay('surrender');
+  };
+
+  app.surrender = function () {
+    if (RTS.commands.issue(app.world, app.human, { type: 'surrender' }).ok) app.hud.showOverlay('result');
+  };
+
   // mode 'next'：依序選下一位閒置村民；'all'：全選。鏡頭跟著移過去
   app.selectIdle = function (mode) {
     var ids, focus;
@@ -145,8 +156,10 @@
     window.addEventListener(type, app.sound.unlock, true);
   });
   click('btn-restart', app.askRestart);
+  click('btn-surrender', app.askSurrender);
   click('overlay-primary', function () {
     if (app.hud.overlay() === 'result') app.hud.showOverlay('over');
+    else if (app.hud.overlay() === 'surrender') app.surrender();
     else if (app.world.over || app.hud.overlay() === 'restart') app.restart();
     else app.closeOverlay();
   });

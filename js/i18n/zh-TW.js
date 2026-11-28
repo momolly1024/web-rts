@@ -175,6 +175,7 @@
     'tip.cost': '花費：{list}',
 
     'hud.alert': '遭到攻擊',
+    'hud.surrender': '投降',
     'hud.alertTitle': '前往交戰處（快捷鍵 Enter）',
     'alert.toast': '遭到攻擊！按 Enter 前往',
     'error.cannotFish': '這裡沒辦法釣魚',
@@ -260,6 +261,9 @@
     'overlay.victory': '勝利',
     'overlay.victoryNote': '敵方主堡已被摧毀。',
     'overlay.defeat': '戰敗',
+    'overlay.surrender': '確定要投降嗎？',
+    'overlay.surrenderNote': '投降會立即判定戰敗。',
+    'overlay.surrenderedNote': '你選擇了投降。',
     'achievement.title': '成就',
     'achievement.sheep': '讓 {count} 隻羊成為你的資產（贏過了 {percent}% 的玩家）',
     'achievement.blitz': '閃電戰：{count} 分鐘內拿下勝利',
@@ -285,6 +289,7 @@
     'button.resume': '繼續遊戲',
     'button.newGame': '開始新局',
     'button.ok': '確定',
+    'button.surrender': '確定投降',
     'button.playAgain': '再玩一局',
     'button.restart': '重新開始',
 

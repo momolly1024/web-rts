@@ -93,6 +93,7 @@
       var s = Math.floor(world.time);
       text($('clock'), Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
       text($('btn-pause'), t(app.paused ? 'hud.resume' : 'hud.pause'));
+      $('btn-surrender').disabled = app.world.over || app.world.tick === 0;
       text($('difficulty-name'), t('difficulty.' + app.ai.difficulty));
       text($('btn-sound'), t(app.sound.enabled() ? 'hud.soundOn' : 'hud.soundOff'));
       civs.update();
@@ -209,7 +210,7 @@
       if (overlayKind) showOverlay(overlayKind);
     }
 
-    // kind: 'help' | 'pause' | 'restart' | 'result'（勝負與成就）| 'over'（再玩一局）| null
+    // kind: 'help' | 'pause' | 'restart' | 'surrender' | 'result'（勝負與成就）| 'over'（再玩一局）| null
     function showOverlay(kind) {
       overlayKind = kind;
       $('overlay').hidden = !kind;
@@ -235,17 +236,23 @@
         title = 'overlay.restart';
         note = 'overlay.restartNote';
         primary = 'button.newGame';
+      } else if (kind === 'surrender') {
+        title = 'overlay.surrender';
+        note = 'overlay.surrenderNote';
+        primary = 'button.surrender';
       } else if (kind === 'result' || kind === 'over') {
         var won = app.world.winner === app.human;
         title = won ? 'overlay.victory' : 'overlay.defeat';
-        note = won ? 'overlay.victoryNote' : 'overlay.defeatNote';
+        note = won ? 'overlay.victoryNote'
+          : app.world.surrendered === app.human ? 'overlay.surrenderedNote' : 'overlay.defeatNote';
         primary = kind === 'result' ? 'button.ok' : 'button.playAgain';
       }
       text($('overlay-title'), t(title));
       text($('overlay-note'), note ? t(note) : '');
       text($('overlay-primary'), t(primary));
-      $('overlay-restart').hidden = kind === 'over' || kind === 'result' || kind === 'restart' || app.world.tick === 0;
-      $('overlay-cancel').hidden = kind !== 'restart';
+      $('overlay-restart').hidden = kind === 'over' || kind === 'result' || kind === 'restart' ||
+        kind === 'surrender' || app.world.tick === 0;
+      $('overlay-cancel').hidden = kind !== 'restart' && kind !== 'surrender';
       showAchievements(kind === 'result');
     }
 

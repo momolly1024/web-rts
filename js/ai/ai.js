@@ -43,13 +43,18 @@
     }).sort(function (a, b) { return rank(a) - rank(b); })[0] || null;
   }
 
-  // 讓抵達或閒下來的進攻部隊繼續推進
+  // 讓抵達或閒下來的進攻部隊繼續推進；繞側翼的先走到中繼點
   function driveWave(ctx, target) {
     var march = [], assault = [];
     var c = RTS.world.center(target);
     ctx.army.forEach(function (u) {
-      if (!ctx.state.wave[u.id] || u.order.type !== 'idle') return;
-      if (!target.ghost && RTS.world.distTo(u.x, u.y, target) <= 6) assault.push(u.id);
+      var route = ctx.state.wave[u.id];
+      if (!route) return;
+      var via = AI.routes.heading(ctx.cfg, ctx.world.time, u, route);
+      if (!via) ctx.state.wave[u.id] = true;
+      if (u.order.type !== 'idle') return;
+      if (via) ctx.issue({ type: 'attackMove', unitIds: [u.id], x: via.x, y: via.y });
+      else if (!target.ghost && RTS.world.distTo(u.x, u.y, target) <= 6) assault.push(u.id);
       else march.push(u.id);
     });
     if (march.length) ctx.issue({ type: 'attackMove', unitIds: march, x: c.x, y: c.y });
@@ -78,10 +83,14 @@
       var rested = state.waves === 0 || ctx.world.time - state.lastWave >= cfg.waveInterval;
       if (rested && (reserve.length >= size || desperate)) {
         reserve = reserve.slice(0, size);      // 其餘留守，等下一波
-        reserve.forEach(function (u) { state.wave[u.id] = true; });
         state.waves++;
         state.lastWave = ctx.world.time;
         var c = RTS.world.center(target);
+        state.lane = AI.routes.pick(cfg, state.waves, ctx.world.seed || 0);
+        var via = AI.routes.waypoint(cfg, ctx.world.map, RTS.world.center(ctx.tc), c, state.lane);
+        if (via) via.until = ctx.world.time + cfg.flank.timeout;
+        reserve.forEach(function (u) { state.wave[u.id] = via || true; });
+        if (via) c = via;
         ctx.issue({
           type: 'attackMove', x: c.x, y: c.y,
           unitIds: reserve.map(function (u) { return u.id; })
@@ -123,7 +132,7 @@
 
   AI.create = function (pid, difficulty) {
     var cfg = config(difficulty);
-    var state = { timer: 0, waves: 0, lastWave: 0, lastDrip: 0, lastTrain: -Infinity, wave: {}, assigned: {}, badNodes: {}, sites: {},
+    var state = { timer: 0, waves: 0, lastWave: 0, lastDrip: 0, lastTrain: -Infinity, wave: {}, lane: 'mid', assigned: {}, badNodes: {}, sites: {},
       campTry: {}, needFarm: false, mostTowns: 1, enemies: {},
       badPrey: {}, huntStart: 0, sightings: {}, lookTime: -60, scoutId: 0, route: null, heading: null, leg: 0, laps: 0 };
     return {

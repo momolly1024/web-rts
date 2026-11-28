@@ -59,6 +59,10 @@
   }
 
   var handlers = {
+    surrender: function (world, pid) {
+      RTS.game.surrender(world, pid);
+      return done('surrender');
+    },
     move: function (world, pid, c, units, herd) {
       var all = units.concat(herd || []);
       return all.length ? moveUnits(world, all, c.x, c.y) : fail('noUnits');

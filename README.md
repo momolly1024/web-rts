@@ -291,6 +291,12 @@ When you destroy an enemy Town Center and they still have another, a message say
   resources.
 - **Rebuilding**: if one of its two Town Centers is destroyed, it rebuilds once it can afford to.
   The victory rule is unchanged: losing every Town Center loses the game at once.
+- **Attack lanes**: from the 3rd wave on Normal and the 2nd on Hard, each wave takes the middle,
+  left or right lane, never the same one as the wave before; flanking waves first march to a point
+  off to the side, then attack. Easy always takes the middle (`ai.flank` in `js/data.js`).
+- **Attack lanes**: from the 3rd wave on Normal and the 2nd on Hard, each wave picks the middle,
+  left or right lane at random (it may repeat); flanking waves first march to a point off to the
+  side, then attack. Easy always takes the middle (`ai.flank` in `js/data.js`).
 - **Counter-picking**: it remembers the enemy soldiers it saw recently and trains more of the units
   that beat them (the table is `counters` in `js/data.js`). On every difficulty, Spearmen and
   Skirmishers are only trained after it sees what they counter.
@@ -373,6 +379,8 @@ sound off, and the choice is remembered.
 | Esc | Cancel placement or order, clear selection, close a dialog |
 | P, Space | Pause and resume |
 | F1 | Help |
+| "Surrender" in the top bar | After a confirmation, lose at once and see the achievements |
+| "Surrender" in the top bar | After a confirmation, lose at once and see the achievements |
 | Click an item in the queue | Cancel training or research and get a refund |
 
 ## Roadmap
@@ -442,6 +450,8 @@ js/ai/                  Computer opponent (acts only through commands)
   scout.js              Scouting
   expand.js             Second Town Center and rebuilding
   counter.js            Army mix based on the enemies it saw
+  routes.js             Attack lanes (middle and both flanks)
+  routes.js             Attack lanes (middle and both flanks)
   ai.js                 Difficulty settings, defence and attack waves
 js/view/                Rendering and input
   camera.js             The only place that converts world and screen coordinates (isometric)

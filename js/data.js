@@ -423,6 +423,7 @@
         ai: {
           thinkInterval: 2.5, graceTime: 420, villagerTarget: 9, attackSize: 4, waveGrowth: 1,
           attackSizeMax: 8, waveInterval: 170, maxBarracks: 1, trainGap: 30, techSaveAt: 10,
+          flank: { fromWave: 0, offset: 0.4, margin: 4, reach: 6, timeout: 60 },
           blacksmith: { atArmy: 7, maxLevel: 1 },
           repair: { threshold: 0.4, workers: 1 },
           shelter: { radius: 6, minEnemies: 3, woundedBelow: 0 },
@@ -443,6 +444,7 @@
         ai: {
           thinkInterval: 0.5, graceTime: 240, villagerTarget: 20, attackSize: 8, waveGrowth: 3,
           attackSizeMax: 20, waveInterval: 55, maxBarracks: 3, trainGap: 0, techSaveAt: 26,
+          flank: { fromWave: 2, offset: 0.4, margin: 4, reach: 6, timeout: 60 },
           gatherRatio: { food: 0.52, wood: 0.26, gold: 0.16, stone: 0.06 },    // 兵出得快，要多派人採食物
           blacksmith: { atArmy: 5, maxLevel: 2 },
           repair: { threshold: 0.9, workers: 3 },
@@ -477,6 +479,9 @@
       // 最多到這裡的 attackSizeMax。成長期間存錢升時代時，仍每 drip 秒補一名士兵
       late: { after: 900, every: 60, step: 2, attackSizeMax: 13, drip: 30 },
       defendRadius: 11,
+      // 進攻路線：第 fromWave 波起在中路與兩翼間隨機選（0 表示永遠中路）。中繼點在起點與目標中點的側面，
+      // 偏移為兩點距離的 offset 倍、離地圖邊緣至少 margin 格；距中繼點 reach 格內或超過 timeout 秒就直攻目標
+      flank: { fromWave: 3, offset: 0.4, margin: 4, reach: 6, timeout: 60 },
       maxBarracks: 2,
       blacksmith: { atArmy: 6, maxLevel: 2 },  // 軍隊達幾人後投資科技、最多研究到幾級
       repair: { threshold: 0.7, workers: 2 },  // 生命低於此比例就派幾位村民修理

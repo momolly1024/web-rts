@@ -20,6 +20,13 @@
     world.winner = winner < 0 ? null : winner;
   }
 
+  // 投降：立即落敗，由另一方獲勝
+  function surrender(world, pid) {
+    world.over = true;
+    world.surrendered = pid;
+    world.winner = pid === 0 ? 1 : 0;
+  }
+
   function step(world) {
     if (world.over) return;
     var dt = RTS.data.TICK;
@@ -54,5 +61,5 @@
     checkVictory(world);
   }
 
-  RTS.game = { create: create, step: step, checkVictory: checkVictory };
+  RTS.game = { create: create, step: step, checkVictory: checkVictory, surrender: surrender };
 })();
