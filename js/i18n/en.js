@@ -175,6 +175,8 @@
     'tip.cost': 'Cost: {list}',
 
     'hud.alert': 'Under attack',
+    'hud.fullscreen': 'Fullscreen',
+    'hud.exitFullscreen': 'Exit fullscreen',
     'hud.surrender': 'Surrender',
     'hud.alertTitle': 'Go to the fight (Enter)',
     'alert.toast': 'Under attack! Press Enter to go there',

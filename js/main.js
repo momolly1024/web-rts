@@ -157,6 +157,8 @@
   });
   click('btn-restart', app.askRestart);
   click('btn-surrender', app.askSurrender);
+  document.getElementById('btn-fullscreen').hidden = !RTS.fullscreen.supported(document);
+  click('btn-fullscreen', function () { RTS.fullscreen.toggle(document); });
   click('overlay-primary', function () {
     if (app.hud.overlay() === 'result') app.hud.showOverlay('over');
     else if (app.hud.overlay() === 'surrender') app.surrender();

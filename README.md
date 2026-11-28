@@ -291,9 +291,6 @@ When you destroy an enemy Town Center and they still have another, a message say
   resources.
 - **Rebuilding**: if one of its two Town Centers is destroyed, it rebuilds once it can afford to.
   The victory rule is unchanged: losing every Town Center loses the game at once.
-- **Attack lanes**: from the 3rd wave on Normal and the 2nd on Hard, each wave takes the middle,
-  left or right lane, never the same one as the wave before; flanking waves first march to a point
-  off to the side, then attack. Easy always takes the middle (`ai.flank` in `js/data.js`).
 - **Attack lanes**: from the 3rd wave on Normal and the 2nd on Hard, each wave picks the middle,
   left or right lane at random (it may repeat); flanking waves first march to a point off to the
   side, then attack. Easy always takes the middle (`ai.flank` in `js/data.js`).
@@ -380,7 +377,7 @@ sound off, and the choice is remembered.
 | P, Space | Pause and resume |
 | F1 | Help |
 | "Surrender" in the top bar | After a confirmation, lose at once and see the achievements |
-| "Surrender" in the top bar | After a confirmation, lose at once and see the achievements |
+| "Fullscreen" at the top right | Enter or leave fullscreen (Esc also leaves); hidden if the browser cannot |
 | Click an item in the queue | Cancel training or research and get a refund |
 
 ## Roadmap
@@ -451,7 +448,6 @@ js/ai/                  Computer opponent (acts only through commands)
   expand.js             Second Town Center and rebuilding
   counter.js            Army mix based on the enemies it saw
   routes.js             Attack lanes (middle and both flanks)
-  routes.js             Attack lanes (middle and both flanks)
   ai.js                 Difficulty settings, defence and attack waves
 js/view/                Rendering and input
   camera.js             The only place that converts world and screen coordinates (isometric)
@@ -474,6 +470,7 @@ js/view/                Rendering and input
   actions.js            Command buttons and selection details
   tooltip.js            Hover box for command buttons
   civ-picker.js         Cards for each people, emblems, on-field label and top bar color
+  fullscreen.js         Fullscreen toggle
   sound-events.js       Which sounds the current frame should make
   sound.js              Synthesized sound effects and the on/off setting
   hud.js                Top bar, panel, dialogs

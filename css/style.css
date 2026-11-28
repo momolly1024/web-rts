@@ -53,6 +53,8 @@ button:disabled, button[aria-disabled="true"] { opacity: 0.45; cursor: not-allow
 #difficulty b { color: var(--brass); }
 #topbar nav { display: flex; gap: 8px; }
 #topbar nav button { white-space: nowrap; }
+/* 上方列放不下第七顆按鈕，全螢幕固定在右上角、上方列下面 */
+#btn-fullscreen { position: fixed; top: 56px; right: 8px; padding: 3px 8px; font-size: 13px; background: var(--oak); }
 #topbar dt, #topbar dd, #clock { white-space: nowrap; }
 #civ-badge {
   position: fixed; top: 56px; left: 8px; padding: 2px 8px; font-size: 13px;
@@ -201,7 +203,7 @@ h2 { font-size: 22px; color: var(--brass); }
 }
 
 /* 資源名稱不折行：放不下時先縮間距，再隱藏名稱只留色塊 */
-@media (max-width: 1460px) {
+@media (max-width: 1600px) {
   #topbar { gap: 12px; padding: 0 10px; }
   #topbar dl { gap: 10px; }
   #topbar dd { min-width: 2.4em; font-size: 16px; }
@@ -234,6 +236,7 @@ h2 { font-size: 22px; color: var(--brass); }
     position: fixed; top: 56px; right: 8px; flex-wrap: wrap; justify-content: flex-end;
     max-width: calc(100% - 330px);
   }
+  #topbar nav #btn-fullscreen { position: static; background: var(--slate); }
   #hint { top: 124px; }
 }
 
@@ -259,6 +262,7 @@ h2 { font-size: 22px; color: var(--brass); }
   }
   #difficulty .prefix { display: inline; }
   #btn-sound { position: fixed; top: 84px; right: 8px; padding: 2px 8px; font-size: 12px; background: var(--oak); }
+  #btn-fullscreen { top: 112px; font-size: 12px; padding: 2px 8px; }
   #hint { top: 86px; }
   #toast { bottom: 270px; }      /* 讓開左下角的閒置村民按鈕與右下角小地圖 */
   #minimap { width: 124px; height: 76px; right: 8px; }

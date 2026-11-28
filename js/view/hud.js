@@ -94,6 +94,7 @@
       text($('clock'), Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
       text($('btn-pause'), t(app.paused ? 'hud.resume' : 'hud.pause'));
       $('btn-surrender').disabled = app.world.over || app.world.tick === 0;
+      text($('btn-fullscreen'), t(RTS.fullscreen.active(document) ? 'hud.exitFullscreen' : 'hud.fullscreen'));
       text($('difficulty-name'), t('difficulty.' + app.ai.difficulty));
       text($('btn-sound'), t(app.sound.enabled() ? 'hud.soundOn' : 'hud.soundOff'));
       civs.update();

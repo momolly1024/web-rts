@@ -175,6 +175,8 @@
     'tip.cost': '花費：{list}',
 
     'hud.alert': '遭到攻擊',
+    'hud.fullscreen': '全螢幕',
+    'hud.exitFullscreen': '離開全螢幕',
     'hud.surrender': '投降',
     'hud.alertTitle': '前往交戰處（快捷鍵 Enter）',
     'alert.toast': '遭到攻擊！按 Enter 前往',
