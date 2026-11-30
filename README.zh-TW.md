@@ -345,6 +345,7 @@ node tests/run-tests.js --quick  # 略過整局模擬
 
 ```
 index.html              頁面骨架、script 載入順序
+favicon.svg             瀏覽器分頁圖示
 css/style.css           介面樣式
 js/namespace.js         全域命名空間 RTS 與共用工具
 js/data.js              資料表：單位、建築、資源、相剋、難度與 AI 參數

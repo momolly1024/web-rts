@@ -26,3 +26,12 @@ test('頁面資源都用相對路徑且大小寫相符（可放在子路徑下�
   const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
   assert.ok(!/url\(|@import/.test(css), '樣式不引用外部資源');
 });
+
+test('分頁圖示指向存在的 SVG 檔', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const icon = html.match(/<link rel="icon"[^>]*href="([^"]+)"/);
+  assert.ok(icon, '缺少分頁圖示');
+  assert.ok(existsExact(icon[1]), '找不到或大小寫不符 ' + icon[1]);
+  const svg = fs.readFileSync(path.join(root, icon[1]), 'utf8');
+  assert.ok(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(svg), '應為獨立可顯示的 SVG');
+});

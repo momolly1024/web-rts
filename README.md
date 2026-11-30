@@ -402,6 +402,7 @@ of `index.html`.
 
 ```
 index.html              Page skeleton and script order
+favicon.svg             Browser tab icon
 css/style.css           Interface styles
 js/namespace.js         Global RTS namespace and helpers
 js/data.js              Tables: units, buildings, resources, counters, difficulty and AI settings
