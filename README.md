@@ -98,7 +98,8 @@ your current and future units of that class (villagers are unaffected).
 ### Defense and siege
 
 - **Arrow towers** shoot the nearest enemy unit in range once finished. In the Castle Age, press Q at a
-  tower for Stronger towers: +3 attack and +1 range for all your towers.
+  tower for Stronger towers: +3 attack and +1 range for all your towers. A dashed ring shows the range while
+  placing a tower or when one is selected (yours in yellow, a visible enemy tower in red).
 - **Stone walls**: with villagers press Z, click the start and then the end; a site goes on every tile
   of the line (as far as your stone lasts) and villagers build them from the nearest one.
 - **Gates**: press U to place one, 4 tiles long and 1 thick. Near walls it lines up with them;
@@ -467,6 +468,7 @@ js/view/                Rendering and input
   scenery.js            Decorative scenery beyond the map edge
   ground.js             Ground and fog drawing
   fishing.js            Fishing rod, float and catch animation
+  tower-range.js        Tower range ring
   render.js             Entities and on-field markers
   alert.js              When to warn about attacks
   upgrade-info.js       Research names and effect descriptions

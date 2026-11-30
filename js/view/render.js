@@ -232,8 +232,9 @@
     path(ctx, RTS.camera.quad(cam, spot.tx, spot.ty, area.w, area.h));
     ctx.fillStyle = ok ? 'rgba(90,220,90,0.4)' : 'rgba(230,60,40,0.55)';
     ctx.fill();
+    var ghost = { kind: 'building', type: type, owner: app.human, x: spot.tx, y: spot.ty, w: area.w, h: area.h };
+    if (RTS.data.buildings[type].attack) RTS.towerRange.ring(ctx, app, ghost);
     ctx.globalAlpha = 0.6;
-    var ghost = { kind: 'building', type: type, x: spot.tx, y: spot.ty, w: area.w, h: area.h };
     RTS.depth.slices(ghost).forEach(function (s) {
       local(ctx, cam, s.x, s.y, function () {
         RTS.sprites.building(ctx, type, s.w, RTS.data.players[app.human], null, app.world.players[app.human].civ, s.part, dir,
@@ -267,7 +268,8 @@
     RTS.scenery.draw(ctx, cam);
     RTS.ground.draw(ctx, world, cam, app.human);
 
-    var visible = RTS.depth.sort(RTS.fog.perceived(world, app.human).filter(function (e) {
+    var known = RTS.fog.perceived(world, app.human);
+    var visible = RTS.depth.sort(known.filter(function (e) {
       return RTS.depth.inView(cam, e);
     }));
     // 農田這類平地建築貼在地面，先畫，站在上面的單位才不會被蓋住
@@ -278,6 +280,7 @@
       drawEntity(ctx, cam, e, world);
       ctx.globalAlpha = 1;
     });
+    RTS.towerRange.draw(ctx, app, known);      // 塔在畫面外時射程圈仍可能看得到
     var selected = new Set(app.selection);
     flat.concat(visible).forEach(function (e) { if (selected.has(e.id)) selectionMark(ctx, cam, e, app.human); });
 
