@@ -155,9 +155,11 @@ h2 { font-size: 22px; color: var(--brass); }
 
 #btn-idle { position: fixed; left: 12px; bottom: 188px; background: rgba(34, 50, 64, 0.94); }
 #btn-idle:disabled { opacity: 0.6; }
-/* 遭攻擊時出現在閒置村民按鈕上方 */
+#btn-shelter { position: fixed; left: 12px; bottom: 228px; background: rgba(34, 50, 64, 0.94); }
+#btn-shelter:disabled { opacity: 0.6; }
+/* 遭攻擊時出現在避難按鈕上方 */
 #btn-alert {
-  position: fixed; left: 12px; bottom: 228px; font-weight: 700;
+  position: fixed; left: 12px; bottom: 268px; font-weight: 700;
   background: #b8321f; border-color: #ffd2c4;
 }
 #btn-alert:hover { background: #8f2415 !important; }
@@ -166,7 +168,7 @@ h2 { font-size: 22px; color: var(--brass); }
   color: var(--ink); background: var(--brass); border-radius: 2px;
 }
 #btn-idle b { color: var(--brass); margin-left: 4px; }
-#btn-idle kbd {
+#btn-idle kbd, #btn-shelter kbd {
   margin-left: 6px; padding: 0 6px; font: 700 12px/1.4 var(--body);
   color: var(--ink); background: var(--brass); border-radius: 2px;
 }
@@ -245,7 +247,7 @@ h2 { font-size: 22px; color: var(--brass); }
 
 @media (max-width: 1040px) {
   #minimap { width: 170px; height: 102px; }
-  #toast { bottom: 300px; max-width: calc(100% - 32px); }
+  #toast { bottom: 310px; max-width: calc(100% - 32px); }
   #difficulty .prefix { display: none; }
   #topbar { gap: 10px; }
   #panel { grid-template-columns: minmax(230px, 1.3fr) minmax(80px, 0.35fr) minmax(0, 2fr); gap: 10px; }
@@ -292,7 +294,7 @@ h2 { font-size: 22px; color: var(--brass); }
   #btn-sound { position: fixed; top: 84px; right: 8px; padding: 2px 8px; font-size: 12px; background: var(--oak); }
   #btn-fullscreen { top: 112px; padding: 3px; }
   #hint { top: 86px; }
-  #toast { bottom: 270px; }      /* 讓開左下角的閒置村民按鈕與右下角小地圖 */
+  #toast { bottom: 310px; }      /* 讓開左下角的村民按鈕與右下角小地圖 */
   #minimap { width: 124px; height: 76px; right: 8px; }
   #panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 4px; }
   #sel-body, #sel-groups { display: none; }

@@ -105,6 +105,9 @@
       var n = RTS.groups.idleVillagers(app.world, app.human).length;
       text($('idle-count'), String(n));
       $('btn-idle').disabled = n === 0;
+      $('btn-shelter').disabled = !RTS.world.unitsOf(app.world, app.human).some(function (u) {
+        return RTS.data.units[u.type].canBuild;
+      });
     }
 
     function updateActions() {
@@ -311,7 +314,7 @@
 
     return {
       relocalize: relocalize,
-      notify: notify,
+      notify: notify, say: say,
       say: say,
       showOverlay: showOverlay,
       overlay: function () { return overlayKind; },

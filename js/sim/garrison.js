@@ -76,7 +76,34 @@
     b.garrison.forEach(function (u) { u.hp = Math.min(u.maxHp, u.hp + rate * dt); });
   }
 
+  // 全部村民避難：依距離由近到遠填滿各座避難建築的空位。
+  // towns 是己方完工的避難建築；回傳 entering（依建築分組）與裝不下的 overflow（附最近的建築）
+  function allot(units, towns) {
+    var pairs = [];
+    units.forEach(function (u) {
+      towns.forEach(function (b) { pairs.push({ u: u, b: b, d: RTS.world.distTo(u.x, u.y, b) }); });
+    });
+    pairs.sort(function (a, c) { return a.d - c.d || a.u.id - c.u.id || a.b.id - c.b.id; });
+    var entering = towns.map(function (b) { return { building: b, units: [] }; });
+    var overflow = towns.map(function (b) { return { building: b, units: [] }; });
+    var placed = {};
+    pairs.forEach(function (p) {
+      var group = entering[towns.indexOf(p.b)];
+      if (placed[p.u.id] || count(p.b) + group.units.length >= capacity(p.b)) return;
+      placed[p.u.id] = true;
+      group.units.push(p.u);
+    });
+    pairs.forEach(function (p) {
+      if (placed[p.u.id]) return;
+      placed[p.u.id] = true;       // pairs 由近到遠，第一次遇到的就是最近的建築
+      overflow[towns.indexOf(p.b)].units.push(p.u);
+    });
+    function used(g) { return g.units.length > 0; }
+    return { entering: entering.filter(used), overflow: overflow.filter(used) };
+  }
+
   RTS.garrison = {
+    allot: allot,
     capacity: capacity, count: count, hasRoom: hasRoom, update: update,
     release: release, onDestroyed: onDestroyed, heal: heal
   };

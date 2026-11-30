@@ -156,6 +156,25 @@
       units.forEach(function (u) { assignJob(u, 'garrison', b); });
       return done('garrison');
     },
+    // 所有村民避難：裝得下的進駐，其餘放下工作跑到最近的主堡旁
+    shelterVillagers: function (world, pid) {
+      var workers = villagersIn(RTS.world.unitsOf(world, pid));
+      if (!workers.length) return fail('noUnits');
+      var towns = RTS.world.list(world, function (e) {
+        return e.kind === 'building' && e.owner === pid && e.complete && RTS.garrison.capacity(e) > 0;
+      });
+      if (!towns.length) return fail('noShelter');
+      var plan = RTS.garrison.allot(workers, towns), outside = 0;
+      plan.entering.forEach(function (g) {
+        g.units.forEach(function (u) { assignJob(u, 'garrison', g.building); });
+      });
+      plan.overflow.forEach(function (g) {
+        var spot = RTS.production.spawnTile(world, g.building) || g.building;
+        moveUnits(world, g.units, spot.x, spot.y);
+        outside += g.units.length;
+      });
+      return { ok: true, action: 'shelterVillagers', outside: outside };
+    },
     ungarrison: function (world, pid, c) {
       var b = ownBuilding(world, pid, c.buildingId);
       if (!b || !RTS.garrison.count(b)) return fail('nothingGarrisoned');

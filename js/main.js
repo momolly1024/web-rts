@@ -130,6 +130,12 @@
     RTS.camera.centerOn(app.cam, focus.x, focus.y);
   };
 
+  app.shelterVillagers = function () {
+    var result = RTS.commands.issue(app.world, app.human, { type: 'shelterVillagers' });
+    if (!result.ok) app.notify(result.reason);
+    else if (result.outside) app.hud.say('hint.shelterOverflow', { count: result.outside });
+  };
+
   function click(id, handler) {
     document.getElementById(id).addEventListener('click', function (ev) {
       ev.currentTarget.blur();
@@ -150,6 +156,7 @@
     return !!spot;
   };
   click('btn-alert', app.gotoAlert);
+  click('btn-shelter', app.shelterVillagers);
   click('btn-help', app.toggleHelp);
   click('btn-sound', app.sound.toggle);
   ['pointerdown', 'keydown'].forEach(function (type) {

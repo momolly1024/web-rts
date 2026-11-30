@@ -180,6 +180,10 @@ gathering. If no free space exists around the building, units stay inside. If th
 destroyed, they escape onto its rubble with their current health. A villager carrying resources
 delivers them first, and one right-clicking a damaged Town Center repairs it instead.
 
+Press `,` (comma) or the Shelter villagers button and every villager, busy or idle, heads for a
+Town Center at once. The closest ones fill the available room first; the rest drop their work and
+wait beside the nearest Town Center. There is no one-key release: select a Town Center and press U.
+
 ### Isometric view
 
 The battlefield is drawn in an isometric view: the map is a diamond, and things lower on screen are
@@ -368,6 +372,7 @@ sound off, and the choice is remembered.
 | Q, E, R / Z, C, V | Market: buy food, wood, stone / sell food, wood, stone |
 | Q, E, R, F | Blacksmith: melee attack, ranged attack, melee armor, ranged armor |
 | G, U | Shelter in the Town Center, release everyone |
+| `,` (comma) / Shelter villagers button | All villagers run to the nearest Town Center; those who do not fit drop their work and wait beside it. To release, select the Town Center and press U |
 | Ctrl / Alt + digit, digit | Save and select a control group (twice to jump there) |
 | `.` (period) / Shift + `.` | Select the next idle villager / all idle villagers, and move the camera |
 | Idle villagers button | Click selects all idle villagers; Shift + click selects them one at a time |

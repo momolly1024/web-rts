@@ -159,6 +159,7 @@
       if (app.gotoAlert()) ev.preventDefault();
       return;
     }
+    if (ev.code === 'Comma') { ev.preventDefault(); app.shelterVillagers(); return; }
     var idle = RTS.groups.idleKey(ev.code, ev.shiftKey);
     if (idle) { ev.preventDefault(); app.selectIdle(idle); return; }
     var key = ev.code === 'Backspace' ? 'Delete' : ev.code.replace(/^Key/, '');    // Mac 鍵盤沒有 Delete 鍵
