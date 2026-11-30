@@ -460,6 +460,7 @@ js/view/                Rendering and input
   sprites-buildings.js  Building and construction-site art
   sprites-economy.js    Economy building art
   sprites-towncenter.js Town Center art for each age
+  sprites-temple.js     Monastery art
   sprites-animals.js    Animal art
   minimap.js            Minimap
   groups.js             Control groups

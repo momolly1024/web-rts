@@ -18,7 +18,7 @@
   var TOP = {
     house: 2.0, blacksmith: 2.0, barracks: 2.5,
     lumberCamp: 1.8, miningCamp: 1.9, mill: 2.6, farm: 0.6, market: 2.0, pen: 1.3,
-    archeryRange: 2.2, stable: 2.6, tower: 3.1, wall: 1.3, gate: 1.7, temple: 2.6, siegeWorkshop: 2.2
+    archeryRange: 2.2, stable: 2.6, tower: 3.1, wall: 1.3, gate: 1.7, temple: 4.0, siegeWorkshop: 2.2
   };
 
   // 主堡各時代的高度不同

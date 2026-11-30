@@ -403,6 +403,7 @@ js/view/                繪圖與輸入
   sprites-buildings.js  建築與工地圖形
   sprites-economy.js    經濟建築圖形
   sprites-towncenter.js 主堡各時代的圖形
+  sprites-temple.js     修道院圖形
   sprites-animals.js    動物圖形
   minimap.js            小地圖
   groups.js             部隊編號

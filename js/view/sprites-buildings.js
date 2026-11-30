@@ -245,17 +245,6 @@
       if (part.index === half - 1) front(0.9, 0.55, 1, 0.98, 1.17, c.color);
       if (part.index === half) front(0.9, 0, 0.45, 0.98, 1.17, c.color);
     },
-    // 修道院：白牆、圓頂、鐘
-    temple: function (ctx, s, c) {
-      plot(ctx, s, '#8f815f');
-      var r = [0.35, 0.35, s - 0.35, s - 0.35];
-      box(ctx, r, 0, 1.2, ['#efe6cf', '#d6ccb2', '#e3d9bf']);
-      onLeft(ctx, r[3], s / 2 - 0.3, s / 2 + 0.3, 0, 0.8, '#5a3d26');
-      onRight(ctx, r[2], s / 2 - 0.2, s / 2 + 0.2, 0.5, 0.9, '#3a4a5c');
-      spire(ctx, [0.25, 0.25, s - 0.25, s - 0.25], 1.2, 0.9, c.color, c.dark);
-      var top = at(s / 2, s / 2, 2.3);
-      D.disc(ctx, top[0], top[1], 0.16, 0.16, '#ffd84a');
-    },
     // 攻城工坊：大木棚與一根攻城槌的木頭
     siegeWorkshop: function (ctx, s, c) {
       plot(ctx, s, '#8f815f');
