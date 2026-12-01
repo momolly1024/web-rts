@@ -1,6 +1,6 @@
 # 開發進度
 
-最後更新：2026-11-30。接手前先跑 `git log --oneline` 與 `node tests/run-tests.js`，
+最後更新：2026-12-01。接手前先跑 `git log --oneline` 與 `node tests/run-tests.js`，
 本檔與實際程式不符時以程式為準，並更新本檔。
 
 ## 專案

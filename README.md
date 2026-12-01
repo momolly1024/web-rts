@@ -344,7 +344,7 @@ own building style, emblem and top bar color; team colors (blue and red) stay on
 
 | People | Bonuses | Weakness | Unique unit (Feudal Age) |
 |------|------|------|------|
-| Greenwood (timber, steep roofs) | Wood gathering +30%; ranged units range +1 | Cavalry health -20 | Ranger (Archery Range, F): fast, far-sighted archer |
+| Greenwood (timber, steep roofs) | Wood gathering +30%; food gathering +15%; ranged units range +1 | Cavalry health -20 | Ranger (Archery Range, F): fast, far-sighted archer |
 | Ironrock (stone, battlements) | Gold and stone gathering +30%; melee armor +2; Arrow Tower range +2 | Villager speed -10% | Stoneguard (Barracks, C): slow, heavily armored infantry |
 | Meadowland (thatched domes) | Farm food +120; villager speed +20%; Cavalry and Lancer health +40 | Ranged units range -0.5 | Lancer (Stable, R): fastest rider, strong against archers and villagers |
 

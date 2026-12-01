@@ -27,7 +27,7 @@
     // 負值是弱點。unique 為只有該文明能訓練的兵種（單位以 civ 標註）
     civs: {
       greenwood: {
-        unique: 'ranger', effects: { 'gather.wood': 0.3 },
+        unique: 'ranger', effects: { 'gather.wood': 0.3, 'gather.food': 0.15 },
         classBonus: { ranged: { range: 1 } }, unitBonus: { cavalry: { hp: -20 } }
       },
       ironrock: {

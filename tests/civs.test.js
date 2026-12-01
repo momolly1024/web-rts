@@ -18,9 +18,10 @@ test('文明：沒指定時沒有任何加成', () => {
   assert.strictEqual(RTS.research.bonus(w, 0, 'swordsman', 'armor'), 0);
 });
 
-test('文明：蒼林伐木較快、弓兵射程 +1、騎兵較脆，只影響自己', () => {
+test('文明：蒼林伐木與採食物較快、弓兵射程 +1、騎兵較脆，只影響自己', () => {
   const w = civWorld('greenwood'), v = unit(w, 'villager', 0, 5, 5), foe = unit(w, 'villager', 1, 6, 5);
   assert.ok(Math.abs(RTS.gather.rate(w, v, 'wood') / RTS.gather.rate(w, foe, 'wood') - 1.3) < 1e-9);
+  assert.ok(Math.abs(RTS.gather.rate(w, v, 'food') / RTS.gather.rate(w, foe, 'food') - 1.15) < 1e-9);
   ['archer', 'skirmisher', 'longbowman', 'ranger'].forEach((type, i) => {
     const u = unit(w, type, 0, 8 + i, 8);
     assert.strictEqual(RTS.combat.rangeOf(w, u), RTS.data.units[type].attack.range + 1);
