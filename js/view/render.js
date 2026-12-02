@@ -66,6 +66,16 @@
     return e.ghost ? e.age : RTS.research.age(world, e.owner);
   }
 
+  // 結束過場中崩塌的主堡：先左右晃動，再往底部壓扁、沉入地面並淡出（e.collapse 為 0～1）
+  function collapse(ctx, e) {
+    var p = e.collapse, base = e.w / 2;
+    ctx.translate(Math.sin(p * 70) * 0.06 * (1 - p), 0);
+    ctx.translate(0, base);
+    ctx.scale(1, 1 - 0.9 * p);
+    ctx.translate(0, -base + e.w * 0.12 * p);
+    ctx.globalAlpha *= 1 - p * p;
+  }
+
   function drawEntity(ctx, cam, e, world) {
     var players = RTS.data.players;
     if (e.kind === 'node') {
@@ -76,6 +86,7 @@
     } else if (e.kind === 'building') {
       local(ctx, cam, e.x, e.y, function () {
         var civ = world ? world.players[e.owner].civ : null;
+        if (e.collapse) collapse(ctx, e);
         if (e.complete) RTS.sprites.building(ctx, e.type, e.w, players[e.owner], e, civ, e.part, e.dir, ageOf(world, e));
         else RTS.sprites.construction(ctx, e.w, e.progress);
       });
@@ -269,6 +280,8 @@
     RTS.ground.draw(ctx, world, cam, app.human);
 
     var known = RTS.fog.perceived(world, app.human);
+    var falling = RTS.finale.ghost(app);      // 結束過場中正在崩塌的主堡（已從世界移除，另外補進來一起排序）
+    if (falling) known = known.filter(function (e) { return e.id !== falling.id; }).concat([falling]);
     var visible = RTS.depth.sort(known.filter(function (e) {
       return RTS.depth.inView(cam, e);
     }));
@@ -292,10 +305,10 @@
       ctx.globalAlpha = 1;
     });
     flat.concat(visible).forEach(function (e) {
-      if (e.kind !== 'node' && !e.ghost && (selected.has(e.id) || e.hp < e.maxHp)) healthBar(ctx, cam, world, e);
+      if (e.kind !== 'node' && !e.ghost && !e.collapse && (selected.has(e.id) || e.hp < e.maxHp)) healthBar(ctx, cam, world, e);
     });
     visible.forEach(function (e) {
-      if (e.owner === app.human && e.garrison && e.garrison.length) garrisonBadge(ctx, cam, world, e);
+      if (e.owner === app.human && !e.collapse && e.garrison && e.garrison.length) garrisonBadge(ctx, cam, world, e);
     });
     app.selection.forEach(function (id) {
       var b = RTS.world.get(world, id);

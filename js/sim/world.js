@@ -91,6 +91,8 @@
   function remove(world, e) {
     if (!world.entities.has(e.id)) return;
     world.entities.delete(e.id);
+    // 留下最後一座被移除的完工主堡外觀，供結束時的崩塌動畫使用（只是資料，模擬不讀它）
+    if (e.kind === 'building' && e.type === 'townCenter' && e.complete) world.lastRuin = Object.assign({}, e);
     if (e.kind === 'building' && RTS.data.buildings[e.type].gate) RTS.map.setGate(world.map, e, null);
     if (e.kind === 'building' && RTS.data.buildings[e.type].walkable) RTS.map.setFloor(world.map, e, 0);
     else if (e.kind === 'node' || e.kind === 'building') RTS.map.setOccupant(world.map, e, 0);

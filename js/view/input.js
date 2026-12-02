@@ -257,7 +257,7 @@
   }
 
   function scroll(app, dt) {
-    if (app.hud.overlay()) return;
+    if (app.hud.overlay() || app.finale) return;      // 結束過場中鏡頭由過場控制
     var dx = 0, dy = 0, m = app.mouse;
     Object.keys(app.keys).forEach(function (code) {
       dx += SCROLL_KEYS[code][0];

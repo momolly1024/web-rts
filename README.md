@@ -474,6 +474,7 @@ js/view/                Rendering and input
   ground.js             Ground and fog drawing
   fishing.js            Fishing rod, float and catch animation
   tower-range.js        Tower range ring
+  finale.js             Town center collapse cutscene before the result dialog
   render.js             Entities and on-field markers
   alert.js              When to warn about attacks
   upgrade-info.js       Research names and effect descriptions

@@ -50,7 +50,7 @@
     app.selection = [];
     app.groups = RTS.groups.create();
     app.lastIdle = 0;
-    app.placement = app.mode = app.drag = null;
+    app.placement = app.mode = app.drag = app.finale = null;
     app.hud.reset();
     if (app.minimap) app.minimap.refresh();
     resize();
@@ -182,6 +182,9 @@
   click('btn-lang', switchLanguage);
   click('overlay-lang', switchLanguage);
 
+  // 過場中點畫面或按 Esc 直接跳到結果視窗（方向鍵不算，免得邊捲動邊打完時被跳過）
+  canvas.addEventListener('pointerdown', function () { RTS.finale.skip(app); });
+  window.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') RTS.finale.skip(app); });
   window.addEventListener('resize', resize);
   RTS.input.bind(app, canvas);
   newGame(randomSeed());
@@ -201,7 +204,8 @@
         pending -= tick;
       }
       if (pending >= tick) pending = 0;     // 追不上時放慢遊戲，不累積欠帳
-      if (app.world.over) app.hud.showOverlay('result');      // 先看勝負與成就，按確定後才問要不要再玩
+      // 最後一座主堡倒下：先播過場；投降或沒有快照則直接顯示。先看勝負與成就，按確定後才問要不要再玩
+      if (app.world.over && !RTS.finale.start(app)) app.hud.showOverlay('result');
     }
 
     // 目標消失或看不見了就取消選取
@@ -210,8 +214,10 @@
       return !!e && RTS.fog.targetable(app.world, app.human, e);
     });
     if (!app.selection.length) app.placement = app.mode = null;
+    RTS.finale.update(app, dt);
     RTS.input.scroll(app, dt);
     RTS.render.draw(ctx, app);
+    RTS.finale.draw(ctx, app);
     RTS.cursor.update(app, canvas);
     app.hud.update(dt);
     app.sound.frame(app);

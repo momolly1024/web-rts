@@ -416,6 +416,7 @@ js/view/                繪圖與輸入
   ground.js             地面與迷霧繪製
   fishing.js            釣竿、浮標與收穫動畫
   tower-range.js        箭塔射程圈
+  finale.js             最後一座主堡崩塌的結束過場（之後才彈出勝負視窗）
   render.js             實體與介面標記繪製
   alert.js              遭攻擊警告的時機
   upgrade-info.js       研究項目的名稱與效果說明
