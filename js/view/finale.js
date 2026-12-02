@@ -82,7 +82,7 @@
       var s = Math.sin(Math.PI * age / life);       // 由小長大再熄滅
       x = base.x + (rnd(i, 3) - 0.5) * size * cam.scale * 1.5;
       y = base.y + (rnd(i, 4) - 0.5) * size * cam.scale * 0.45;
-      var w = cam.scale * (0.16 + rnd(i, 5) * 0.14) * s, h = cam.scale * (0.9 + rnd(i, 6) * 0.9) * s;
+      var w = cam.scale * (0.16 + rnd(i, 5) * 0.14) * s, h = cam.scale * (0.5 + rnd(i, 6) * 0.5) * s;
       var sway = Math.sin(f.t * 9 + i * 2) * cam.scale * 0.14 * s;
       ctx.fillStyle = 'rgba(255,90,20,' + 0.7 * s + ')';
       tongue(ctx, x, y, w, h, sway);
