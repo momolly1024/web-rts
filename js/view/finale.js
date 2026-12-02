@@ -1,4 +1,4 @@
-// 結束過場：最後一座主堡被摧毀時，鏡頭移到廢墟、播崩塌與火焰火星，播完才彈出勝負視窗。
+// 結束過場：最後一座主堡被摧毀時，鏡頭移到廢墟、播崩塌、落石與塵浪，播完才彈出勝負視窗。
 // 只在顯示層：模擬一判定勝負就停止，這裡用模擬留下的主堡快照（world.lastRuin）演出。投降不播。
 (function () {
   'use strict';
@@ -7,7 +7,7 @@
   var PAN = 0.8;                    // 鏡頭移到廢墟的秒數
   var FALL = { from: 0.4, to: 2.2 };  // 主堡崩塌的時間範圍
   var LIFE = 3.2;                   // 整段過場長度，之後才彈出視窗
-  var FLAMES = 26, EMBERS = 30, DEBRIS = 16;
+  var CHUNKS = 20, DEBRIS = 16;
 
   function clamp01(x) { return Math.max(0, Math.min(1, x)); }
   function ease(x) { x = clamp01(x); return x * x * (3 - 2 * x); }
@@ -55,60 +55,68 @@
     return f ? Object.assign({}, f.ruin, { collapse: progress(f) }) : null;
   }
 
-  // 火舌：下寬上尖、尖端左右搖擺的水滴形
-  function tongue(ctx, x, y, w, h, sway) {
-    ctx.beginPath();
-    ctx.moveTo(x - w, y);
-    ctx.bezierCurveTo(x - w * 1.1, y - h * 0.45, x + sway - w * 0.3, y - h * 0.7, x + sway, y - h);
-    ctx.bezierCurveTo(x + sway + w * 0.3, y - h * 0.7, x + w * 1.1, y - h * 0.45, x + w, y);
-    ctx.closePath();
-    ctx.fill();
+  // 落石離地高度：自由落下，著地後彈一次（反彈速度 35%）就停
+  function height(h0, g, t) {
+    var tg = Math.sqrt(2 * h0 / g);
+    if (t < tg) return h0 - g * t * t / 2;
+    var u = t - tg;
+    return Math.max(0, 0.35 * g * tg * u - g * u * u / 2);
   }
 
-  // 火焰、火星與碎片：畫在整個場景之上
+  // 貼地向外擴散的塵浪（一個扁橢圓，不是一堆圓點）
+  function wave(ctx, cam, f, base, size, start) {
+    var age = f.t - start;
+    if (age < 0 || age > 1) return;
+    var r = cam.scale * size * (0.5 + 1.7 * age), fade = 1 - age;
+    ctx.fillStyle = 'rgba(200,185,155,' + 0.28 * fade + ')';
+    ctx.strokeStyle = 'rgba(235,220,190,' + 0.6 * fade + ')';
+    ctx.lineWidth = 2 * fade + 1;
+    ctx.beginPath();
+    ctx.ellipse(base.x, base.y, r, r / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 從上方砸下的石塊與瓦片：落地彈跳一次後停住，最後淡出
+  function chunks(ctx, cam, f, base, size) {
+    var roof = RTS.data.players[f.ruin.owner].color;
+    for (var i = 0; i < CHUNKS; i++) {
+      var age = f.t - (FALL.from + rnd(i, 21) * 1.5);
+      if (age < 0 || age > 1.7) continue;
+      var h0 = cam.scale * (1 + rnd(i, 22) * 1.6), g = cam.scale * 12;
+      var settle = Math.sqrt(2 * h0 / g) + 0.25;
+      var x = base.x + (rnd(i, 23) - 0.5) * size * cam.scale * 1.3 + (rnd(i, 24) - 0.5) * cam.scale * 0.8 * Math.min(age, settle);
+      var y = base.y + (rnd(i, 25) - 0.5) * size * cam.scale * 0.35 - height(h0, g, age);
+      var w = cam.scale * (0.14 + rnd(i, 26) * 0.14), h = w * (0.5 + rnd(i, 27) * 0.5);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rnd(i, 28) * 6 + Math.min(age, settle) * (rnd(i, 29) - 0.5) * 16);
+      ctx.globalAlpha = age > 1.3 ? 1 - (age - 1.3) / 0.4 : 1;
+      ctx.fillStyle = i % 3 === 0 ? roof : i % 2 ? '#8a8478' : '#5b4a38';
+      ctx.strokeStyle = '#1c1a17';
+      ctx.lineWidth = 1;
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+      ctx.strokeRect(-w / 2, -h / 2, w, h);
+      ctx.restore();
+    }
+  }
+
+  // 塵浪、落石與飛散碎片：畫在整個場景之上
   function draw(ctx, app) {
     var f = app.finale;
     if (!f) return;
     var cam = app.cam, size = f.ruin.w;
     var base = RTS.camera.worldToScreen(cam, f.center.x, f.center.y);
-    var span = FALL.to - FALL.from + 0.5, i, age, x, y, a;
 
-    // 火焰與火星：疊加發亮，從崩塌開始在廢墟上此起彼落
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    for (i = 0; i < FLAMES; i++) {
-      var life = 0.9 + rnd(i, 2) * 0.4;
-      age = f.t - (FALL.from + rnd(i, 1) * span);
-      if (age < 0 || age > life) continue;
-      var s = Math.sin(Math.PI * age / life);       // 由小長大再熄滅
-      x = base.x + (rnd(i, 3) - 0.5) * size * cam.scale * 1.5;
-      y = base.y + (rnd(i, 4) - 0.5) * size * cam.scale * 0.45;
-      var w = cam.scale * (0.16 + rnd(i, 5) * 0.14) * s, h = cam.scale * (0.5 + rnd(i, 6) * 0.5) * s;
-      var sway = Math.sin(f.t * 9 + i * 2) * cam.scale * 0.14 * s;
-      ctx.fillStyle = 'rgba(255,90,20,' + 0.7 * s + ')';
-      tongue(ctx, x, y, w, h, sway);
-      ctx.fillStyle = 'rgba(255,165,40,' + 0.8 * s + ')';
-      tongue(ctx, x, y, w * 0.65, h * 0.75, sway * 0.8);
-      ctx.fillStyle = 'rgba(255,235,140,' + 0.9 * s + ')';
-      tongue(ctx, x, y, w * 0.3, h * 0.5, sway * 0.6);
-    }
-    for (i = 0; i < EMBERS; i++) {
-      age = f.t - (FALL.from + rnd(i, 11) * 2.0);
-      if (age < 0 || age > 1.4) continue;
-      a = 1 - age / 1.4;
-      x = base.x + (rnd(i, 12) - 0.5) * size * cam.scale * 1.3 + Math.sin(age * 5 + i) * cam.scale * 0.25;
-      y = base.y - cam.scale * 0.2 - age / 1.4 * cam.scale * (2 + rnd(i, 13) * 1.5);
-      ctx.fillStyle = (i % 2 ? 'rgba(255,200,90,' : 'rgba(255,120,40,') + a + ')';
-      var e = 2 + rnd(i, 14) * 2;
-      ctx.fillRect(x - e / 2, y - e / 2, e, e);
-    }
-    ctx.restore();
+    wave(ctx, cam, f, base, size, FALL.from + 0.1);
+    wave(ctx, cam, f, base, size, FALL.to - 0.3);       // 最後塌到底的那一下
+    chunks(ctx, cam, f, base, size);
 
-    for (i = 0; i < DEBRIS; i++) {
-      age = f.t - (FALL.from + rnd(i, 5) * 1.0);
+    for (var i = 0; i < DEBRIS; i++) {
+      var age = f.t - (FALL.from + rnd(i, 5) * 1.0);
       if (age < 0 || age > 1.1) continue;
-      x = base.x + (rnd(i, 6) - 0.5) * size * cam.scale * 0.9 + (rnd(i, 7) - 0.5) * cam.scale * 3.5 * age;
-      y = base.y - cam.scale * 0.6 - (2.2 + rnd(i, 8) * 1.6) * cam.scale * age + 7 * cam.scale * age * age;
+      var x = base.x + (rnd(i, 6) - 0.5) * size * cam.scale * 0.9 + (rnd(i, 7) - 0.5) * cam.scale * 3.5 * age;
+      var y = base.y - cam.scale * 0.6 - (2.2 + rnd(i, 8) * 1.6) * cam.scale * age + 7 * cam.scale * age * age;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(age * (rnd(i, 9) - 0.5) * 14);

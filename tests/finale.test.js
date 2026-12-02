@@ -95,7 +95,7 @@ test('過場：崩塌進度由 0 遞增到 1，快照保留主堡位置與編號
   assert.strictEqual(g.x, 28);
 });
 
-test('過場：沒有過場時 ghost 為 null；繪製火焰火星不出錯', () => {
+test('過場：沒有過場時 ghost 為 null；繪製塵浪與落石不出錯', () => {
   const app = fakeApp(fallen());
   assert.strictEqual(RTS.finale.ghost(app), null);
   RTS.finale.draw(fakeCtx(), app);
