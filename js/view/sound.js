@@ -17,6 +17,24 @@
     arrow:  { gap: 0.12, parts: [{ wave: 'noise', freq: 4200, to: 1500, time: 0.14, gain: 0.35 }] },
     fall:   { gap: 0.25, parts: [{ wave: 'sawtooth', freq: 220, to: 60, time: 0.28, gain: 0.35 }] },
     splash: { gap: 0.3, parts: [{ wave: 'noise', freq: 900, to: 2600, time: 0.22, gain: 0.5 }, { wave: 'sine', freq: 500, to: 950, at: 0.14, time: 0.14, gain: 0.3 }] },
+    // 結束過場的主堡崩塌：低頻轟隆、碎石聲、最後落地一聲，尾巴帶火焰劈啪（約 3 秒）
+    collapse: { gap: 3, parts: [
+      { wave: 'sawtooth', freq: 70, to: 32, at: 0.3, time: 2.2, gain: 0.35 },
+      { wave: 'sine', freq: 52, to: 28, at: 0.3, time: 2.3, gain: 0.7 },
+      { wave: 'noise', freq: 260, to: 120, at: 0.3, time: 2.0, gain: 0.8 },
+      { wave: 'noise', freq: 1400, at: 0.45, time: 0.12, gain: 0.6 },
+      { wave: 'noise', freq: 800, at: 0.75, time: 0.14, gain: 0.6 },
+      { wave: 'noise', freq: 1800, at: 1.05, time: 0.1, gain: 0.55 },
+      { wave: 'noise', freq: 1000, at: 1.4, time: 0.16, gain: 0.6 },
+      { wave: 'noise', freq: 1500, at: 1.7, time: 0.12, gain: 0.55 },
+      { wave: 'sine', freq: 90, to: 30, at: 1.95, time: 0.5, gain: 0.9 },
+      { wave: 'noise', freq: 500, to: 150, at: 1.95, time: 0.45, gain: 0.8 },
+      { wave: 'noise', freq: 3500, at: 2.2, time: 0.03, gain: 0.35 },
+      { wave: 'noise', freq: 3000, at: 2.35, time: 0.03, gain: 0.3 },
+      { wave: 'noise', freq: 3800, at: 2.5, time: 0.03, gain: 0.35 },
+      { wave: 'noise', freq: 3200, at: 2.7, time: 0.03, gain: 0.3 },
+      { wave: 'noise', freq: 3600, at: 2.85, time: 0.03, gain: 0.25 }
+    ] },
     alert:  { gap: 1, parts: [{ wave: 'square', freq: 660, time: 0.16, gain: 0.35 }, { wave: 'square', freq: 880, at: 0.19, time: 0.16, gain: 0.35 }, { wave: 'square', freq: 660, at: 0.38, time: 0.22, gain: 0.35 }] }
   };
 
@@ -52,6 +70,7 @@
       if (part.wave === 'noise') {
         source = audio.createBufferSource();
         source.buffer = noise;
+        source.loop = true;      // 雜訊緩衝只有 0.5 秒，轟隆聲這類長音要接著播
         var filter = audio.createBiquadFilter();
         filter.type = 'bandpass';
         ramp(filter.frequency, part.freq, part.to, start, end);

@@ -105,3 +105,21 @@ test('過場：沒有過場時 ghost 為 null；繪製火焰火星不出錯', ()
     RTS.finale.draw(fakeCtx(), app);
   }
 });
+
+test('過場：開始時播一次崩塌音效；投降與沒有快照不播；音效表有這個聲音', () => {
+  assert.ok(RTS.sound.SOUNDS.collapse.parts.length > 5);
+  RTS.sound.SOUNDS.collapse.parts.forEach(p => assert.ok(p.time > 0 && p.gain > 0 && p.gain <= 1));
+  const played = [];
+  const app = fakeApp(fallen());
+  app.sound = { play: name => played.push(name) };
+  RTS.finale.start(app);
+  assert.deepStrictEqual(played, ['collapse']);
+
+  const world = fallen();
+  world.surrendered = 0;
+  const quiet = fakeApp(world);
+  quiet.sound = { play: name => played.push(name) };
+  RTS.finale.start(quiet);
+  RTS.finale.start(Object.assign(fakeApp(arena(40)), { sound: { play: name => played.push(name) } }));
+  assert.deepStrictEqual(played, ['collapse'], '投降與沒有快照都不出聲');
+});

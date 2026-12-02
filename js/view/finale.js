@@ -22,6 +22,7 @@
     var world = app.world, ruin = world.lastRuin;
     if (!ruin || (world.surrendered !== undefined && world.surrendered !== null)) return false;
     var focus = RTS.camera.focusPoint(app.cam);
+    if (app.sound) app.sound.play('collapse');      // 開關與是否解鎖由音效模組判斷
     app.finale = {
       t: 0, ruin: ruin,
       center: { x: ruin.x + ruin.w / 2, y: ruin.y + ruin.h / 2 },

@@ -350,7 +350,7 @@ own building style, emblem and top bar color; team colors (blue and red) stay on
 
 ## Sound
 
-Gathering, building, combat and attack warnings have sounds, synthesized in the browser (no audio
+Gathering, building, combat, attack warnings and the final town center collapse have sounds, synthesized in the browser (no audio
 files, no music). Only events on screen are heard, except the warning. The top bar button turns
 sound off, and the choice is remembered.
 
