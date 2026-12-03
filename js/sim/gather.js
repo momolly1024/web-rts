@@ -88,6 +88,7 @@
     var status = RTS.move.approach(world, u, RTS.move.entityGoal(drop, 0.75), dt, { spread: true });
     if (status === 'arrived') {
       world.players[u.owner].res[u.carry.resource] += u.carry.amount;
+      RTS.stats.gathered(world, u.owner, u.carry.resource, u.carry.amount);
       u.carry.amount = 0;
       u.order.dropSkip = {};
       return 'done';

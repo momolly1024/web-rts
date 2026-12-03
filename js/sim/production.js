@@ -91,6 +91,7 @@
     var born = RTS.world.addUnit(world, item.type, b.owner, tile.x + 0.5, tile.y + 0.5);
     b.queue.shift();
     RTS.achievements.trained(world, b.owner, item.type);
+    RTS.stats.trained(world, b.owner);
     RTS.rally.apply(world, b, born);
   }
 

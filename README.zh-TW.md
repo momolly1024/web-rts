@@ -380,6 +380,7 @@ js/sim/                 模擬層（不依賴 DOM，不含顯示文字）
   fog.js                戰爭迷霧與記憶
   production.js         生產與研究佇列
   alerts.js             各玩家最近受攻擊的位置
+  stats.js              對局統計與軍隊人數取樣
   formation.js          混合兵種移動的前後排
   combat.js             傷害、追擊、反擊、攻擊移動、被牆擋住時破牆
   towers.js             箭塔自動射擊
@@ -428,6 +429,7 @@ js/view/                繪圖與輸入
   panel-fit.js          指令按鈕縮放
   sound-events.js       判斷這一幀該出哪些聲音
   sound.js              合成音效與開關設定
+  stats-panel.js        結束視窗的統計表與軍隊規模折線圖
   hud.js                資源列、面板、覆蓋視窗
   input.js              滑鼠、鍵盤、鏡頭捲動
   cursor.js             依右鍵動作切換游標圖示

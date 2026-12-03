@@ -39,6 +39,7 @@
   function create(app) {
     var actionsBox = $('actions'), queueBox = $('queue');
     var actionSig = null, queueSig = null, current = [], toastTimer = 0, overlayKind = null;
+    var statsPanel = RTS.statsPanel.create(app, function () { showOverlay(overlayKind); });
     var toastMessage = null, claimed = null, claimHinted = false;
     var tooltip = RTS.tooltip.create(actionsBox, $('tooltip'));
     app.alerts = RTS.alert.create();
@@ -239,6 +240,7 @@
 
     // kind: 'help' | 'pause' | 'restart' | 'surrender' | 'result'（勝負與成就）| 'over'（再玩一局）| null
     function showOverlay(kind) {
+      var same = kind === overlayKind;
       overlayKind = kind;
       $('overlay').hidden = !kind;
       if (!kind) {
@@ -280,7 +282,8 @@
       $('overlay-restart').hidden = kind === 'over' || kind === 'result' || kind === 'restart' ||
         kind === 'surrender' || app.world.tick === 0;
       $('overlay-cancel').hidden = kind !== 'restart' && kind !== 'surrender';
-      showAchievements(kind === 'result');
+      statsPanel.update(kind === 'result', same);
+      showAchievements(kind === 'result' && !statsPanel.isOpen());
     }
 
     // 遊戲結束時列出成就

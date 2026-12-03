@@ -438,6 +438,7 @@ js/sim/                 Simulation (no DOM, no display text)
   fog.js                Fog of war and memory
   production.js         Training and research queues
   alerts.js             Last place each player was attacked
+  stats.js              End-of-game statistics and army size samples
   formation.js          Front and back rows for mixed groups
   combat.js             Damage, chasing, retaliation, attack move, breaching walls
   towers.js             Arrow towers shooting
@@ -486,6 +487,7 @@ js/view/                Rendering and input
   panel-fit.js          Shrinks command buttons to fit
   sound-events.js       Which sounds the current frame should make
   sound.js              Synthesized sound effects and the on/off setting
+  stats-panel.js        Statistics table and army chart on the result dialog
   hud.js                Top bar, panel, dialogs
   input.js              Mouse, keyboard, scrolling
   cursor.js             Cursor icons for the right-click action

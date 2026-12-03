@@ -135,6 +135,7 @@
       u.swing = (u.swing + dt) % 0.6;
       if (b.progress >= 1 - 1e-9) {
         b.progress = 1;
+        if (!b.complete) RTS.stats.built(world, b.owner);
         b.complete = true;
         if (b.maxHp - b.hp < 0.01) b.hp = b.maxHp;    // 消除浮點累加誤差
         if (def.farm) {          // 蓋好農田的村民直接耕作

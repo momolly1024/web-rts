@@ -16,6 +16,7 @@
     var losers = alive.filter(function (a) { return !a; }).length;
     if (!losers) return;
     world.over = true;
+    RTS.stats.sample(world);
     var winner = alive.indexOf(true);
     world.winner = winner < 0 ? null : winner;
   }
@@ -24,6 +25,7 @@
   function surrender(world, pid) {
     world.over = true;
     world.surrendered = pid;
+    RTS.stats.sample(world);
     world.winner = pid === 0 ? 1 : 0;
   }
 
@@ -53,6 +55,7 @@
     RTS.market.step(world, dt);
     RTS.move.separate(world, dt);
     RTS.fog.step(world);
+    RTS.stats.step(world);
 
     world.effects = world.effects.filter(function (fx) {
       fx.age += dt;

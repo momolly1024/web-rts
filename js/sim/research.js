@@ -108,6 +108,7 @@
   // 研究完成：兵種升級讓場上同類單位的生命上限與目前生命一起增加
   function complete(world, pid, track, lv) {
     world.players[pid].upgrades[track] = lv + 1;
+    if (track === 'age') RTS.stats.ageReached(world, pid, lv + 1);
     var up = RTS.data.upgrades[track], gain = up.unitType && up.levels[lv].tier.hp;
     if (!gain) return;
     world.entities.forEach(function (e) {

@@ -75,6 +75,13 @@
         <h2 data-i18n="achievement.title"></h2>
         <ul id="achievement-list"></ul>
       </section>
+      <section id="stats" hidden>
+        <table id="stats-table"></table>
+        <figure>
+          <figcaption data-i18n="stats.army"></figcaption>
+          <canvas id="stats-chart"></canvas>
+        </figure>
+      </section>
       <div id="help-text">
         <p data-i18n="help.intro"></p>
         <table>
@@ -95,6 +102,7 @@
       </fieldset>
       <div class="buttons">
         <button type="button" id="overlay-primary"></button>
+        <button type="button" id="overlay-stats" hidden></button>
         <button type="button" id="overlay-restart" data-i18n="button.restart"></button>
         <button type="button" id="overlay-cancel" data-i18n="button.back"></button>
       </div>
@@ -127,6 +135,7 @@
   <script src="js/sim/market.js"></script>
   <script src="js/sim/pen.js"></script>
   <script src="js/sim/achievements.js"></script>
+  <script src="js/sim/stats.js"></script>
   <script src="js/sim/alerts.js"></script>
   <script src="js/sim/formation.js"></script>
   <script src="js/sim/combat.js"></script>
@@ -174,6 +183,7 @@
   <script src="js/view/fullscreen.js"></script>
   <script src="js/view/selection-chips.js"></script>
   <script src="js/view/panel-fit.js"></script>
+  <script src="js/view/stats-panel.js"></script>
   <script src="js/view/hud.js"></script>
   <script src="js/view/input.js"></script>
   <script src="js/view/cursor.js"></script>
