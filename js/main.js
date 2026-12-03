@@ -107,7 +107,11 @@
   };
 
   app.surrender = function () {
-    if (RTS.commands.issue(app.world, app.human, { type: 'surrender' }).ok) app.hud.showOverlay('result');
+    if (!RTS.commands.issue(app.world, app.human, { type: 'surrender' }).ok) return;
+    // 投降方的主堡倒下：關掉確認視窗播過場，播完才彈勝負；沒有快照則直接顯示
+    app.paused = false;
+    app.hud.showOverlay(null);
+    if (!RTS.finale.start(app)) app.hud.showOverlay('result');
   };
 
   // mode 'next'：依序選下一位閒置村民；'all'：全選。鏡頭跟著移過去

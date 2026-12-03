@@ -1,5 +1,5 @@
 // 結束過場：最後一座主堡被摧毀時，鏡頭移到廢墟、播崩塌、落石與塵浪，播完才彈出勝負視窗。
-// 只在顯示層：模擬一判定勝負就停止，這裡用模擬留下的主堡快照（world.lastRuin）演出。投降不播。
+// 只在顯示層：模擬一判定勝負就停止，這裡用模擬留下的主堡快照（world.lastRuin）演出。投降時倒下的是投降方的主堡。
 (function () {
   'use strict';
   var RTS = globalThis.RTS || (globalThis.RTS = {});
@@ -20,7 +20,7 @@
   // 開始過場；回傳 false 表示不播（投降、或沒有主堡快照），呼叫端直接彈出視窗
   function start(app) {
     var world = app.world, ruin = world.lastRuin;
-    if (!ruin || (world.surrendered !== undefined && world.surrendered !== null)) return false;
+    if (!ruin) return false;
     var focus = RTS.camera.focusPoint(app.cam);
     if (app.sound) app.sound.play('collapse');      // 開關與是否解鎖由音效模組判斷
     app.finale = {

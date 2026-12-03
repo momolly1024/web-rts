@@ -21,8 +21,14 @@
     world.winner = winner < 0 ? null : winner;
   }
 
-  // 投降：立即落敗，由另一方獲勝
+  // 投降：立即落敗，由另一方獲勝。投降方最早的一座完工主堡隨之倒下（留下快照給結束過場演出）
   function surrender(world, pid) {
+    var main = null;
+    world.entities.forEach(function (e) {
+      if (e.kind === 'building' && e.type === 'townCenter' && e.complete && e.owner === pid &&
+          (!main || e.id < main.id)) main = e;
+    });
+    if (main) RTS.world.remove(world, main);
     world.over = true;
     world.surrendered = pid;
     RTS.stats.sample(world);

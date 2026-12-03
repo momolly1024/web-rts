@@ -1,4 +1,4 @@
-// 結束過場：最後一座主堡倒下後先播崩塌，播完（或被跳過）才彈出勝負視窗；投降不播。
+// 結束過場：最後一座主堡倒下後先播崩塌，播完（或被跳過）才彈出勝負視窗；投降時倒下的是投降方的主堡。
 'use strict';
 const assert = require('assert');
 const path = require('path');
@@ -59,12 +59,20 @@ test('過場：最後一座主堡倒下才開始；先不彈視窗，鏡頭移�
   assert.deepStrictEqual(app.shown, ['result'], '只彈一次');
 });
 
-test('過場：投降不播；沒有快照也不播', () => {
-  const world = fallen();
-  world.surrendered = 0;
+test('過場：投降時投降方最早的主堡倒下並播過場；沒有快照不播', () => {
+  const world = arena(40);
+  const first = RTS.world.addBuilding(world, 'townCenter', 0, 4, 4, true);
+  const second = RTS.world.addBuilding(world, 'townCenter', 0, 14, 4, true);
+  RTS.world.addBuilding(world, 'townCenter', 1, 28, 28, true);
+  RTS.game.surrender(world, 0);
+  assert.ok(world.over);
+  assert.strictEqual(world.winner, 1);
+  assert.ok(!world.entities.has(first.id), '最早的主堡倒下');
+  assert.ok(world.entities.has(second.id), '其他主堡不動');
+  assert.strictEqual(world.lastRuin.id, first.id);
   const app = fakeApp(world);
-  assert.ok(!RTS.finale.start(app));
-  assert.strictEqual(app.finale, null);
+  assert.ok(RTS.finale.start(app));
+  assert.strictEqual(app.finale.ruin.id, first.id);
   const none = fakeApp(arena(40));
   assert.ok(!RTS.finale.start(none));
 });
@@ -115,11 +123,13 @@ test('過場：開始時播一次崩塌音效；投降與沒有快照不播；�
   RTS.finale.start(app);
   assert.deepStrictEqual(played, ['collapse']);
 
-  const world = fallen();
-  world.surrendered = 0;
-  const quiet = fakeApp(world);
-  quiet.sound = { play: name => played.push(name) };
-  RTS.finale.start(quiet);
+  const world = arena(40);
+  RTS.world.addBuilding(world, 'townCenter', 0, 4, 4, true);
+  RTS.game.surrender(world, 0);
+  const gaveUp = fakeApp(world);
+  gaveUp.sound = { play: name => played.push(name) };
+  RTS.finale.start(gaveUp);
+  assert.deepStrictEqual(played, ['collapse', 'collapse'], '投降也出聲');
   RTS.finale.start(Object.assign(fakeApp(arena(40)), { sound: { play: name => played.push(name) } }));
-  assert.deepStrictEqual(played, ['collapse'], '投降與沒有快照都不出聲');
+  assert.deepStrictEqual(played, ['collapse', 'collapse'], '沒有快照不出聲');
 });

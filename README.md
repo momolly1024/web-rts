@@ -382,7 +382,7 @@ sound off, and the choice is remembered.
 | Esc | Cancel placement or order, clear selection, close a dialog |
 | P, Space | Pause and resume |
 | F1 | Help |
-| "Surrender" in the top bar | After a confirmation, lose at once and see the achievements |
+| "Surrender" in the top bar | After a confirmation, your town center collapses; after the cutscene you lose and see the achievements and statistics |
 | Fullscreen icon at the top right | Enter or leave fullscreen (Esc also leaves); hidden if the browser cannot |
 | Several units selected | One icon and count per type at the bottom left (hover for the name); command buttons shrink to fit |
 | Click an item in the queue | Cancel training or research and get a refund |
