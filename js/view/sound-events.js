@@ -3,7 +3,7 @@
   'use strict';
   var RTS = globalThis.RTS || (globalThis.RTS = {});
 
-  var COMBAT = { hit: 'melee', arrow: 'arrow', death: 'fall', catch: 'splash' };
+  var COMBAT = { hit: 'melee', arrow: 'arrow', death: 'fall', catch: 'splash', launch: 'launch', boom: 'boom' };
   var GATHER = { wood: 'chop', gold: 'mine', stone: 'mine', food: 'forage' };
 
   function audible(app, x, y) {

@@ -21,6 +21,7 @@
       time: 0,
       tick: 0,
       effects: [],        // 繪圖用的短暫效果（箭矢、打擊）
+      shots: [],          // 飛行中的投石器石彈（見 siege.js），落地才造成傷害
       fog: null,          // 戰爭迷霧（見 fog.js）；null 代表全部看得見
       pathBudget: 0,
       over: false,
@@ -71,11 +72,13 @@
   function addUnit(world, type, owner, x, y) {
     var def = RTS.data.units[type];
     var hp = def.hp + (RTS.research ? RTS.research.tierBonus(world, owner, type, 'hp') : 0);    // 含兵種升級
-    return add(world, {
+    var u = add(world, {
       kind: 'unit', type: type, owner: owner, x: x, y: y, hp: hp, maxHp: hp,
       order: { type: 'idle' }, nav: null, cooldown: 0, carry: { resource: null, amount: 0 },
       scanTimer: 0, facing: 1, swing: 0
     });
+    if (def.deploy) { u.deploy = 0; u.deployDir = 0; }      // 需架設的攻城武器，出場時是收起的
+    return u;
   }
 
   function addAnimal(world, type, x, y) {

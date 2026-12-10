@@ -23,7 +23,7 @@
     var counts = {}, total = 0;
     Object.keys(ctx.state.enemies).forEach(function (id) {
       var type = ctx.state.enemies[id].type;
-      // 敵方的治療者與攻城槌不算進比例
+      // 敵方的治療者與攻城槌不算進比例（投石器算，騎兵剋它）
       if (type === 'healer' || type === 'ram') return;
       counts[type] = (counts[type] || 0) + 1;
       total++;

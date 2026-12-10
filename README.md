@@ -37,7 +37,7 @@ mouse and keyboard is recommended.
 | Stone Wall (Feudal) | 5 stone per tile | Blocks the way; click the start, then the end, to lay a whole line |
 | Gate (Feudal) | 60 stone | 4 tiles long; your units pass, enemies cannot; can replace your own wall |
 | Temple (Castle) | 175 wood | Trains healers |
-| Siege Workshop (Castle) | 200 wood | Trains battering rams |
+| Siege Workshop (Castle) | 200 wood | Trains battering rams and catapults |
 | Blacksmith | 130 wood | Researches attack and armor |
 | Lumber Camp | 100 wood | Receives wood; researches Keen axes |
 | Mining Camp | 100 wood | Receives gold and stone; researches Gold digging and Stone cutting |
@@ -55,6 +55,7 @@ mouse and keyboard is recommended.
 | Skirmisher (Feudal) | 25 food, 35 wood | No gold; x3.5 damage against archers, high pierce armor; weak in melee |
 | Healer (Castle) | 100 gold | Cannot attack; heals nearby wounded allies when idle (1.5 HP/s) |
 | Battering Ram (Castle) | 160 wood, 75 gold | Attacks buildings only and tears them down fast; arrows barely hurt it; slow |
+| Catapult (Castle) | 200 wood, 150 gold | Range 3–9; slow stones that land where the target was and hurt everything nearby, your own side included; strong against buildings; sets up (3 s) before firing and packs up (3 s) before moving; fragile and very slow |
 | Longbowman (Feudal, Archery Range) | 50 wood, 45 gold | Outranges (5.5), outdamages and outlasts archers |
 | Archer | 40 wood, 35 gold | Range 4.5; x1.25 damage against infantry, slow against buildings |
 
@@ -108,6 +109,8 @@ your current and future units of that class (villagers are unaffected).
 - An army that cannot reach its target because of walls attacks the enemy building in its way.
 - **Battering rams** only attack buildings and healers cannot attack, so right-clicking an enemy unit
   does nothing for them.
+- **Catapults** set up on their own once in range and pack up on their own when ordered to move. They cannot
+  hit anything closer than 3 tiles, and a unit that moves away while the stone is in the air is not hit.
 
 ### Unit upgrades
 
@@ -442,6 +445,7 @@ js/sim/                 Simulation (no DOM, no display text)
   formation.js          Front and back rows for mixed groups
   combat.js             Damage, chasing, retaliation, attack move, breaching walls
   towers.js             Arrow towers shooting
+  siege.js              Catapult setup, flying stones and splash damage
   heal.js               Healers
   orders.js             Unit order state machine
   commands.js           Command interface shared by player and AI
@@ -469,6 +473,7 @@ js/view/                Rendering and input
   sprites-towncenter.js Town Center art for each age
   sprites-temple.js     Monastery art
   sprites-animals.js    Animal art
+  sprites-siege.js      Catapult art, flying stones and impact dust
   minimap.js            Minimap
   groups.js             Control groups
   scenery.js            Decorative scenery beyond the map edge
@@ -514,7 +519,7 @@ Code comments and test names are written in Traditional Chinese.
 ## Known limits
 
 - The AI does not use the Market, pens or demolition, and builds no walls, gates or temples (no
-  healers). It only prepares for the Castle Age once its army is large enough, so rams show up in long games.
+  healers). It only prepares for the Castle Age once its army is large enough, so rams and catapults (Normal and Hard only) show up in long games.
 - Buildings do not change appearance with the age.
 - With villagers selected there are many build buttons; in a short window, Garrison and Stop need
   the panel scrolled (their hotkeys always work).

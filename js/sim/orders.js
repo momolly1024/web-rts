@@ -17,6 +17,7 @@
 
   function update(world, u, dt) {
     if (u.cooldown > 0) u.cooldown -= dt;
+    if (u.deployDir) RTS.siege.tick(u, dt);
     var type = u.order.type;
     // 被派去施工、修理或狩獵時，先把手上的貨交回主堡
     if (u.order.deliver) {

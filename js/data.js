@@ -58,8 +58,8 @@
       archer: ['spearman'],
       longbowman: ['spearman'],
       ranger: ['spearman'],
-      cavalry: ['archer', 'longbowman', 'ranger', 'skirmisher'],
-      lancer: ['archer', 'longbowman', 'ranger', 'skirmisher']
+      cavalry: ['archer', 'longbowman', 'ranger', 'skirmisher', 'catapult'],
+      lancer: ['archer', 'longbowman', 'ranger', 'skirmisher', 'catapult']
     },
 
     // 傷害 = max(1, 攻擊力 * 相剋倍率 - 該攻擊類型的護甲)
@@ -108,6 +108,17 @@
         cost: { wood: 160, gold: 75 }, trainTime: 30, pop: 1, hotkey: 'Q', age: 2,
         hp: 200, speed: 1.4, vision: 4, armorType: 'siege', armor: { melee: 0, pierce: 8 },
         attack: { type: 'melee', damage: 3, range: 0.9, cooldown: 3, bonus: { building: 40 }, buildingsOnly: true },
+        military: true, noHeal: true
+      },
+      // 投石器：建築與單位都打，射程遠但有最小射程（minRange）；石彈以發射當下目標的位置為落點，
+      // 飛行秒數 = splash.minFlight + 距離 / splash.speed，落地 splash.radius 格內不分敵我都受傷。
+      // deploy：進射程後架設 setup 秒才能發射，要移動先花 pack 秒收起
+      catapult: {
+        cost: { wood: 200, gold: 150 }, trainTime: 40, pop: 1, hotkey: 'E', age: 2,
+        hp: 110, speed: 0.95, vision: 10, armorType: 'siege', armor: { melee: 0, pierce: 6 },
+        attack: { type: 'melee', damage: 14, range: 9, minRange: 3, cooldown: 5.5, bonus: { building: 5 },
+          splash: { radius: 1, speed: 5, minFlight: 0.8 } },
+        deploy: { setup: 3, pack: 3 },
         military: true, noHeal: true
       },
       // 標槍兵：便宜、不用黃金，對弓箭手傷害極高、穿刺護甲高，但很怕近戰
@@ -263,7 +274,7 @@
       },
       siegeWorkshop: {
         cost: { wood: 200 }, size: 3, hp: 700, buildTime: 40, age: 2,
-        pop: 0, vision: 4, trains: ['ram'], dropoff: false, hotkey: 'E',
+        pop: 0, vision: 4, trains: ['ram', 'catapult'], dropoff: false, hotkey: 'E',
         armorType: 'building', armor: { melee: 1, pierce: 1 }
       },
       // 收集建築：dropoff 列出收取的資源
@@ -434,7 +445,7 @@
           scoutStart: 180,
           economy: { campAt: 4, millAt: 8, maxFarms: 8, reseedBuffer: 1, techAt: 8, techLevel: 1 },
           age: { at: [8, 9], army: [4, 18], maxAge: 2 },
-          military: { towers: 0, rams: 1, tiers: false },
+          military: { towers: 0, rams: 1, catapults: 0, tiers: false },
           expand: { towns: 1, minAge: 1, minVillagers: 9, minArmy: 6, extraVillagers: 0 },
           counter: { bias: 0, memory: 60 },
           late: null
@@ -456,7 +467,7 @@
           scoutStart: 45,
           economy: { campAt: 3, millAt: 8, maxFarms: 16, reseedBuffer: 3, techAt: 10, techLevel: 3 },
           age: { at: [13, 14], army: [8, 12], maxAge: 2 },
-          military: { towers: 2, rams: 3, tiers: true },
+          military: { towers: 2, rams: 3, catapults: 2, tiers: true },
           expand: { towns: 2, minAge: 1, minVillagers: 15, minArmy: 8, extraVillagers: 6 },
           counter: { bias: 3, memory: 150 },
           late: null
@@ -498,8 +509,8 @@
       economy: { campAt: 3, millAt: 9, maxFarms: 12, reseedBuffer: 2, techAt: 12, techLevel: 2 },
       // 升時代：村民達 at[目前時代] 人、軍隊達 army[目前時代] 人才開始準備（存錢期間不訓練；封建取第一波人數，城堡要較大的兵力），最多升到 maxAge（at 不可超過 villagerTarget）
       age: { at: [12, 14], army: [6, 14], maxAge: 2 },
-      // 封建後蓋幾座箭塔、城堡時代最多幾台攻城槌、是否研究兵種升級
-      military: { towers: 1, rams: 2, tiers: true },
+      // 封建後蓋幾座箭塔、城堡時代最多幾台攻城槌與投石器、是否研究兵種升級
+      military: { towers: 1, rams: 2, catapults: 1, tiers: true },
       // 擴張：最多幾座主堡、蓋第二座需要的時代／村民／軍隊人數、有兩座後村民目標增加幾人
       expand: { towns: 2, minAge: 1, minVillagers: 14, minArmy: 6, extraVillagers: 4 },
       // 兵種應對：bias 越大越偏向剋制兵種（0 表示不調整比例）、memory 為記得敵軍幾秒

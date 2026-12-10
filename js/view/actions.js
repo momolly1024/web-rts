@@ -247,6 +247,7 @@
         melee: plus(def.armor.melee, arm), pierce: plus(def.armor.pierce, arm), vision: def.vision
       })
     ];
+    if (def.deploy) lines = lines.concat(siegeLines(e, def));
     if (e.owner === app.human) {
       var carry = e.carry.amount > 0
         ? t('info.carry', { resource: t('resource.' + e.carry.resource), amount: e.carry.amount }) : '';
@@ -254,6 +255,13 @@
       lines.push(t(delivering ? 'order.deposit' : 'order.' + e.order.type) + carry);
     }
     return lines;
+  }
+
+  // 投石器：射程範圍與架設狀態
+  function siegeLines(e, def) {
+    var state = e.deployDir > 0 ? 'deploying' : e.deployDir < 0 ? 'packing' : e.deploy >= 1 ? 'deployed' : 'packed';
+    return [t('info.siege', { min: def.attack.minRange, max: def.attack.range }),
+      t('info.siege.' + state, { seconds: state === 'packed' ? def.deploy.setup : def.deploy.pack })];
   }
 
   function describeAnimal(app, e, def) {

@@ -16,6 +16,9 @@
     melee:  { gap: 0.12, parts: [{ wave: 'noise', freq: 3200, time: 0.08, gain: 0.6 }, { wave: 'triangle', freq: 900, to: 500, time: 0.1, gain: 0.3 }] },
     arrow:  { gap: 0.12, parts: [{ wave: 'noise', freq: 4200, to: 1500, time: 0.14, gain: 0.35 }] },
     fall:   { gap: 0.25, parts: [{ wave: 'sawtooth', freq: 220, to: 60, time: 0.28, gain: 0.35 }] },
+    // 投石器：投臂甩出的木頭嘎吱加呼一聲；石彈落地的悶響與碎石
+    launch: { gap: 0.3, parts: [{ wave: 'square', freq: 140, to: 90, time: 0.08, gain: 0.25 }, { wave: 'noise', freq: 600, to: 1800, at: 0.05, time: 0.22, gain: 0.45 }] },
+    boom:   { gap: 0.25, parts: [{ wave: 'sine', freq: 110, to: 40, time: 0.3, gain: 0.8 }, { wave: 'noise', freq: 700, to: 200, time: 0.25, gain: 0.6 }, { wave: 'noise', freq: 1600, at: 0.08, time: 0.06, gain: 0.35 }] },
     splash: { gap: 0.3, parts: [{ wave: 'noise', freq: 900, to: 2600, time: 0.22, gain: 0.5 }, { wave: 'sine', freq: 500, to: 950, at: 0.14, time: 0.14, gain: 0.3 }] },
     // 結束過場的主堡崩塌：低頻轟隆、碎石聲、最後落地一聲，尾巴帶石塊落地的悶響（約 3 秒）
     collapse: { gap: 3, parts: [

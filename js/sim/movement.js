@@ -93,6 +93,10 @@
       unit.nav = null;
       return 'arrived';
     }
+    if (unit.deploy !== undefined) {        // 架設中的投石器要先收起才能走
+      var held = RTS.siege.hold(unit, goal);
+      if (held) return held;
+    }
     if (!unit.nav || goalChanged(unit.nav.goal, goal)) {
       if (world.pathBudget <= 0) return 'moving';
       world.pathBudget--;
@@ -166,6 +170,7 @@
   function nudge(world, u, dx, dy) {
     var nx = u.x + dx, ny = u.y + dy;
     var same = Math.floor(nx) === Math.floor(u.x) && Math.floor(ny) === Math.floor(u.y);
+    if (u.deploy) return;      // 架好的投石器推不動
     if (!same && (u.order.type !== 'idle' || !RTS.map.passable(world.map, Math.floor(nx), Math.floor(ny), u.owner))) return;
     u.x = nx;
     u.y = ny;

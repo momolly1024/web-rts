@@ -195,7 +195,7 @@
         (barracks > 0 && barracks < cfg.maxBarracks && res.wood > 320)) {
       startBuilding(ctx, 'barracks');
     }
-    // 封建時代後各蓋一座靶場與馬廄，再補箭塔；城堡時代要攻城槌時蓋攻城工坊
+    // 封建時代後各蓋一座靶場與馬廄，再補箭塔；城堡時代要攻城槌或投石器時蓋攻城工坊
     var age = RTS.research.age(ctx.world, ctx.pid);
     if (age >= 1 && barracks > 0 && !saving) {
       ['archeryRange', 'stable'].forEach(function (type) {
@@ -203,7 +203,7 @@
       });
       var towersPending = ctx.buildings.some(function (b) { return b.type === 'tower' && !b.complete; });
       if (countType(ctx.buildings, 'tower') < cfg.military.towers && !towersPending) startBuilding(ctx, 'tower');
-      if (age >= 2 && cfg.military.rams > 0 && !countType(ctx.buildings, 'siegeWorkshop') &&
+      if (age >= 2 && (cfg.military.rams > 0 || cfg.military.catapults > 0) && !countType(ctx.buildings, 'siegeWorkshop') &&
           ctx.army.length >= cfg.attackSize) startBuilding(ctx, 'siegeWorkshop');
     }
     tendSites(ctx);
@@ -224,6 +224,7 @@
       // 長槍兵、標槍兵是專門剋制用的：看到對應的敵軍才訓練，人數不超過對方
       if (type === 'spearman' || type === 'skirmisher') return count(type) < enemy.against(type);
       if (type === 'ram') return count(type) < cfg.military.rams;
+      if (type === 'catapult') return count(type) < (cfg.military.catapults || 0);
       return !RTS.data.units[type].heal;          // AI 不訓練治療者
     }
     // 能訓練剋制兵種的建築先拿到軍隊名額

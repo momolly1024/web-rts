@@ -117,12 +117,14 @@
       var t = visibleTarget(world, pid, c.targetId);
       var wild = t && t.kind === 'animal' && t.owner !== pid;
       if (!t || (!wild && (t.owner === null || t.owner === pid))) return fail('cannotAttack');
-      // 治療者不能攻擊；攻城槌只打建築
+      // 治療者不能攻擊；攻城槌只打建築；投石器打不到最小射程內的目標
       units = units.filter(function (u) {
         var atk = RTS.data.units[u.type].attack;
         return atk && (!atk.buildingsOnly || t.kind === 'building');
       });
       if (!units.length) return fail('cannotAttack');
+      units = units.filter(function (u) { return !RTS.siege.tooClose(u, t); });
+      if (!units.length) return fail('tooClose');
       units.forEach(function (u) { RTS.orders.set(u, { type: 'attack', targetId: t.id, auto: false }); });
       return done('attack');
     },

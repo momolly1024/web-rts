@@ -58,6 +58,7 @@
         RTS.garrison.heal(e, dt);
       }
     }
+    RTS.siege.step(world, dt);
     RTS.market.step(world, dt);
     RTS.move.separate(world, dt);
     RTS.fog.step(world);
