@@ -1,5 +1,5 @@
 // 投石器的原創向量圖形、飛行中的石彈與落地塵土。只讀取世界狀態。
-// 圓滾滾的矮胖木車、大輪子；架設時放下支腳，發射時投臂往前甩、車身彈一下。
+// 配重投石機：A 字高架、長投臂、玩家顏色的配重箱與投索；架設時放下支腳並壓下投臂，發射時投臂往前甩、車身彈一下。
 (function () {
   'use strict';
   var RTS = globalThis.RTS || (globalThis.RTS = {});
@@ -35,34 +35,43 @@
     // 投臂：前 25% 時間往前甩，之後慢慢回到後方的待發位置
     var throwT = f > 0 ? (since < 0.25 ? since / 0.25 : 1 - (since - 0.25) / 0.75) : 0;
     var bounce = f > 0 ? -Math.abs(Math.sin(since * Math.PI * 3)) * 0.07 * f : 0;
-    var lift = -0.05 * d;      // 支腳撐地時車身微微抬起
+    var lift = -0.04 * d;      // 支腳撐地時車身微微抬起
 
-    draw.disc(ctx, 0, 0.2, 0.62, 0.14, 'rgba(0,0,0,0.3)', false);
+    draw.disc(ctx, 0, 0.2, 0.64, 0.14, 'rgba(0,0,0,0.3)', false);
     leg(ctx, -1, d);
     leg(ctx, 1, d);
     ctx.save();
     ctx.translate(0, lift + bounce);
-    // 胖胖的車身：圓角木箱加一道玩家顏色的帶子
-    draw.disc(ctx, 0, -0.16, 0.52, 0.22, WOOD);
-    draw.poly(ctx, [-0.46, -0.2, 0.46, -0.2, 0.42, -0.12, -0.42, -0.12], c.color);
-    draw.line(ctx, [-0.3, -0.32, -0.3, -0.02], WOOD_DARK, 0.025);
-    draw.line(ctx, [0.3, -0.32, 0.3, -0.02], WOOD_DARK, 0.025);
-    // 前方擋架，投臂甩到這裡停住
-    draw.line(ctx, [0.18, -0.3, 0.22, -0.62], WOOD_DARK, 0.06);
-    draw.disc(ctx, 0.22, -0.62, 0.07, 0.05, c.color);
-    // 投臂：繞軸從後方（待發）轉到前上方（甩出）
-    var pivotX = -0.08, pivotY = -0.32;
-    var rest = Math.PI + 0.32, flung = -1.25;
+    // 底座
+    draw.poly(ctx, [-0.54, -0.16, 0.54, -0.16, 0.49, -0.02, -0.49, -0.02], WOOD);
+    draw.line(ctx, [-0.49, -0.09, 0.49, -0.09], WOOD_DARK, 0.02);
+    // A 字架：軸心不超過血條高度
+    var pivotX = 0, pivotY = -0.62;
+    draw.line(ctx, [-0.3, -0.14, pivotX, pivotY], WOOD_DARK, 0.07);
+    draw.line(ctx, [0.3, -0.14, pivotX, pivotY], WOOD_DARK, 0.07);
+    draw.line(ctx, [-0.14, -0.38, 0.14, -0.38], WOOD_DARK, 0.04);
+    // 投臂：收起時近乎平放；架好後長端壓到後下方待發，發射時甩到前上方
+    var rest = d >= 1 ? Math.PI - 0.55 : Math.PI - 0.1, flung = -1.35;
     var ang = rest + (flung - rest) * throwT;
-    var tipX = pivotX + Math.cos(ang) * 0.52, tipY = pivotY + Math.sin(ang) * 0.52;
-    draw.line(ctx, [pivotX, pivotY, tipX, tipY], '#8a5f3c', 0.07);
-    draw.disc(ctx, tipX, tipY, 0.1, 0.07, WOOD_DARK);
-    if (!f && d >= 1) draw.disc(ctx, tipX, tipY - 0.05, 0.065, 0.06, STONE);     // 架好待發時杓裡有石頭
-    draw.disc(ctx, pivotX, pivotY, 0.06, 0.06, IRON);
+    var tipX = pivotX + Math.cos(ang) * 0.6, tipY = pivotY + Math.sin(ang) * 0.6;
+    var wX = pivotX - Math.cos(ang) * 0.2, wY = pivotY - Math.sin(ang) * 0.2;
+    // 玩家顏色的配重箱，垂直吊在短端
+    draw.line(ctx, [wX, wY, wX, wY + 0.1], '#3a2a1c', 0.025);
+    draw.poly(ctx, [wX - 0.12, wY + 0.08, wX + 0.12, wY + 0.08, wX + 0.1, wY + 0.29, wX - 0.1, wY + 0.29], c.color);
+    draw.line(ctx, [wX - 0.11, wY + 0.17, wX + 0.11, wY + 0.17], 'rgba(0,0,0,0.35)', 0.02);
+    draw.line(ctx, [wX, wY, tipX, tipY], '#8a5f3c', 0.06);
+    // 投索：架好待發時兜著石頭，其餘時候垂著
+    if (!f && d >= 1) {
+      draw.line(ctx, [tipX, tipY, tipX + 0.16, tipY + 0.05], '#3a2a1c', 0.015);
+      draw.disc(ctx, tipX + 0.18, tipY + 0.05, 0.06, 0.055, STONE);
+    } else {
+      draw.line(ctx, [tipX, tipY, tipX + 0.04, tipY + 0.12], '#3a2a1c', 0.015);
+    }
+    draw.disc(ctx, pivotX, pivotY, 0.055, 0.055, IRON);
     ctx.restore();
-    // 大輪子（不隨車身彈跳）
-    wheel(ctx, -0.3, 0.02, 0.19);
-    wheel(ctx, 0.3, 0.02, 0.19);
+    // 輪子（不隨車身彈跳）
+    wheel(ctx, -0.35, 0.02, 0.15);
+    wheel(ctx, 0.35, 0.02, 0.15);
   }
   RTS.sprites.units.catapult = catapult;
 
