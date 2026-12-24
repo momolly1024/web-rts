@@ -78,6 +78,7 @@
     'view.legend': 'Graphics',
     'view.3d': '3D',
     'view.2d': '2D (classic)',
+    'view.loading': 'Loading the 3D view…',
 
     'difficulty.legend': 'Opponent strength',
     'difficulty.easy': 'Easy',

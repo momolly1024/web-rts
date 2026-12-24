@@ -52,7 +52,7 @@ test('畫面模式：預設 3D，記住上次選擇，?2d 優先，存取失敗�
 test('3D 檔案只在需要時載入，清單裡的檔案都存在', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(!/<script src="js\/(vendor|assets)\//.test(html), '2D 玩家不該下載 3D 素材');
-  const stage = fs.readFileSync(path.join(root, 'js/view3d/stage.js'), 'utf8');
+  const stage = fs.readFileSync(path.join(root, 'js/view3d/loader.js'), 'utf8');
   const listed = stage.match(/'js\/(vendor|assets)\/[^']+'/g).map(s => s.slice(1, -1));
   const onDisk = fs.readdirSync(path.join(root, 'js/assets')).filter(f => f.endsWith('.js')).map(f => 'js/assets/' + f);
   for (const file of onDisk) assert.ok(listed.includes(file), file);

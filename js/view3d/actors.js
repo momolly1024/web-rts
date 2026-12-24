@@ -231,6 +231,7 @@
         rider.anim.update(dt);
       },
       die: function (dt) {
+        if (pack) pack.show(null);
         rider.anim.play('Death_A', true);
         rider.anim.update(dt);
         if (!mount) return;

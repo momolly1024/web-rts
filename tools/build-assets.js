@@ -2,15 +2,20 @@
 // 只在更換素材時執行，遊戲本身不需要建置：node tools/build-assets.js [快取目錄]
 // 來源與授權見 js/assets/CREDITS.md。
 'use strict';
+const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const CACHE = process.argv[2] || path.join(os.tmpdir(), 'web-rts-assets');
+const CACHE = process.argv.slice(2).find(a => a !== '--record') || path.join(os.tmpdir(), 'web-rts-assets');
 const KAYKIT = 'https://raw.githubusercontent.com/KayKit-Game-Assets/';
-const HEX = KAYKIT + 'KayKit-Medieval-Hexagon-Pack-1.0/main/addons/kaykit_medieval_hexagon_pack/';
-const CHARS = KAYKIT + 'KayKit-Character-Pack-Adventures-1.0/main/addons/kaykit_character_pack_adventures/';
+// 每個下載檔的 SHA-256；不符就中止。換素材時加 --record 重新記錄並檢查 diff
+const LOCK = path.join(__dirname, 'assets.lock.json');
+const RECORD = process.argv.includes('--record');
+const hashes = fs.existsSync(LOCK) ? JSON.parse(fs.readFileSync(LOCK, 'utf8')) : {};
+const HEX = KAYKIT + 'KayKit-Medieval-Hexagon-Pack-1.0/84fa4e91af6a88989be7c99e0891cede11f2ca38/addons/kaykit_medieval_hexagon_pack/';
+const CHARS = KAYKIT + 'KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/';
 const PIZZA = 'https://static.poly.pizza/';
 const THREE = 'https://cdn.jsdelivr.net/npm/three@0.147.0/';
 
@@ -40,12 +45,20 @@ const props = {
 
 async function download(url, name) {
   const file = path.join(CACHE, name);
-  if (!fs.existsSync(file)) {
+  let data;
+  if (fs.existsSync(file)) data = fs.readFileSync(file);
+  else {
     const res = await fetch(url, { headers: { 'User-Agent': 'asset-fetch' } });
     if (!res.ok) throw new Error(res.status + ' ' + url);
-    fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+    data = Buffer.from(await res.arrayBuffer());
   }
-  return fs.readFileSync(file);
+  const hash = crypto.createHash('sha256').update(data).digest('hex');
+  if (RECORD) hashes[name] = hash;
+  else if (hashes[name] !== hash) {
+    throw new Error((hashes[name] ? '雜湊不符' : '沒有記錄雜湊（先用 --record）') + '：' + name + ' ' + url);
+  }
+  fs.writeFileSync(file, data);
+  return data;
 }
 
 function readGlb(buf) {
@@ -190,6 +203,7 @@ async function main() {
   for (const [url, name] of [[HEX + 'LICENSE.txt', 'LICENSE-kaykit-hexagon.txt'], [CHARS + 'LICENSE.txt', 'LICENSE-kaykit-characters.txt']]) {
     fs.writeFileSync(path.join(ROOT, 'js', 'assets', name), await download(url, name));
   }
+  if (RECORD) fs.writeFileSync(LOCK, JSON.stringify(hashes, null, 2) + '\n');
 }
 
 main().catch(err => { console.error(err); process.exit(1); });

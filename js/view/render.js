@@ -200,8 +200,9 @@
       var b = RTS.camera.worldToScreen(cam, fx.x2, fx.y2);
       var ground = fx.type === 'order';      // 下令標記貼在地面，戰鬥效果畫在身體高度
       if (!ground) {
-        a.y -= cam.scale * 0.25;
-        b.y -= cam.scale * 0.2;
+        var solid = RTS.view3d && RTS.view3d.active;
+        a.y -= cam.scale * (solid ? 0.65 : 0.25);
+        b.y -= cam.scale * (solid ? 0.55 : 0.2);
       }
       ctx.lineWidth = 2;
       if (fx.type === 'arrow') {

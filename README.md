@@ -505,6 +505,8 @@ js/view/                Rendering and input
   input.js              Mouse, keyboard, scrolling
   cursor.js             Cursor icons for the right-click action
 js/view3d/              3D scene on the lower canvas; js/view/ still draws the overlay
+  loader.js             Loads three.js and the assets only when 3D is used
+  marks.js              Selection and livestock-owner rings
   assets.js             Parses packed models, shared materials
   shapes.js             Geometry helpers
   buildings.js          Buildings (age, people, facing, construction site)

@@ -1,4 +1,4 @@
-// 地面、水面、迷霧與地圖外景觀。地面是一張畫出來的貼圖；迷霧改變時才重新合成。
+// 地面、水面、迷霧與地圖外景觀。地面貼圖只畫一次；迷霧是蓋在上面的小貼圖，改變時只重傳它。
 (function () {
   'use strict';
   var RTS = globalThis.RTS || (globalThis.RTS = {});
@@ -104,8 +104,8 @@
   }
 
   function create(scene, map, cam) {
-    var MARGIN = marginFor(cam), base = paintBase(map, MARGIN), shown = canvas(base.width, base.height), fog = canvas(map.width, map.height);
-    var texture = new THREE.CanvasTexture(shown);
+    var MARGIN = marginFor(cam), base = paintBase(map, MARGIN), fog = canvas(map.width, map.height);
+    var texture = new THREE.CanvasTexture(base);
     texture.anisotropy = 4;
     var plane = new THREE.PlaneGeometry(map.width + MARGIN * 2, map.height + MARGIN * 2);
     plane.rotateX(-Math.PI / 2);
@@ -113,6 +113,12 @@
     ground.position.set(map.width / 2, 0, map.height / 2);
     ground.receiveShadow = true;
     scene.add(ground);
+    var fogTexture = new THREE.CanvasTexture(fog);
+    var cover = new THREE.PlaneGeometry(map.width, map.height);
+    cover.rotateX(-Math.PI / 2);
+    var veil = new THREE.Mesh(cover, new THREE.MeshBasicMaterial({ map: fogTexture, transparent: true, depthWrite: false }));
+    veil.position.set(map.width / 2, 0.005, map.height / 2);
+    scene.add(veil);
     var decor = decorations(map, MARGIN);
     scene.add(decor);
 
@@ -130,15 +136,16 @@
       }
       if (!changed) return;
       fog.getContext('2d').putImageData(fogData, 0, 0);
-      var g = shown.getContext('2d');
-      g.drawImage(base, 0, 0);
-      g.drawImage(fog, MARGIN * PX, MARGIN * PX, map.width * PX, map.height * PX);
-      texture.needsUpdate = true;
+      fogTexture.needsUpdate = true;
     }
 
     function dispose() {
       scene.remove(ground);
       scene.remove(decor);
+      scene.remove(veil);
+      cover.dispose();
+      veil.material.dispose();
+      fogTexture.dispose();
       decor.children.forEach(function (m) { m.dispose(); });     // 只放掉 instance 緩衝，幾何與材質是共用的
       plane.dispose();
       ground.material.dispose();

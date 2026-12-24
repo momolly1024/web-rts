@@ -445,6 +445,8 @@ js/view/                繪圖與輸入
   input.js              滑鼠、鍵盤、鏡頭捲動
   cursor.js             依右鍵動作切換游標圖示
 js/view3d/              3D 畫面（場景畫在下層畫布，覆蓋資訊仍由 js/view/ 畫）
+  loader.js             選 3D 時才載入 three.js 與素材
+  marks.js              選取圈與牲畜歸屬圈
   assets.js             解析打包的模型、共用材質
   shapes.js             幾何圖形小工具
   buildings.js          建築外觀（時代、民族、轉向、工地）

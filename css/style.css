@@ -58,6 +58,9 @@ button:disabled, button[aria-disabled="true"] { opacity: 0.45; cursor: not-allow
 #btn-fullscreen[hidden] { display: none; }
 #btn-fullscreen svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; }
 #btn-fullscreen .exit, #btn-fullscreen.on .enter { display: none; }
+#loading3d { position: fixed; z-index: 30; top: 56px; left: 50%; transform: translateX(-50%); padding: 4px 14px;
+  background: rgba(20, 32, 43, 0.92); border: 1px solid var(--brass); border-radius: 3px; pointer-events: none; }
+#loading3d[hidden] { display: none; }
 #btn-fullscreen.on .exit { display: inline; }
 #topbar dt, #topbar dd, #clock { white-space: nowrap; }
 #civ-badge {
@@ -312,6 +315,11 @@ h2 { font-size: 22px; color: var(--brass); }
   .action kbd, #command.denser .action kbd { display: none; }
   #command.densest .action { grid-template-columns: minmax(0, 1fr); }
   .dialog { padding: 18px 16px; }
+}
+
+@media (max-width: 480px) {
+  #btn-surrender { position: fixed; top: 140px; right: 8px; background: var(--oak); }
+  #btn-fullscreen { top: 168px; }
 }
 
 @media (max-width: 430px) {

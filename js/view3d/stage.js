@@ -185,7 +185,7 @@
       }
       if (tier) {
         var mounted = e.type === 'cavalry' || e.type === 'lancer';
-        RTS.shapes.cylinder(item.group, 0, 0.07, 0.22, tier >= 2 ? 0xffd84a : 0xf4f1e6, 0, mounted ? 1.18 : 0.95, 0, 6);
+        item.badge = RTS.shapes.cylinder(item.group, 0, 0.07, 0.22, tier >= 2 ? 0xffd84a : 0xf4f1e6, 0, mounted ? 1.18 : 0.95, 0, 6);
       }
       view.scene.add(item.group);
       view.pool.set(e.id, item);
@@ -215,61 +215,9 @@
   function retire(item, dt) {
     if (!item.die || item.entity.hp > 0) { drop(item.group); return; }
     item.left = CORPSE;
+    if (item.badge) item.badge.visible = false;
     item.die(dt);
     view.corpses.push(item);
-  }
-
-  // 選取圈與牲畜歸屬圈，貼在地面所以不會蓋住模型
-  function mark(seen, id, key, x, z, make) {
-    var m = view.marks.get(id);
-    if (!m || m.userData.key !== key) {
-      if (m) view.scene.remove(m);
-      m = make();
-      m.userData.key = key;
-      view.scene.add(m);
-      view.marks.set(id, m);
-    }
-    m.position.set(x, 0, z);
-    seen.add(id);
-  }
-
-  function marks(app, known) {
-    var seen = new Set(), selected = new Set(app.selection), S = RTS.shapes;
-    known.forEach(function (e) {
-      if (e.kind === 'animal' && e.owner !== null) {
-        var color = parseInt(RTS.data.players[e.owner].color.slice(1), 16);
-        mark(seen, 'o' + e.id, 'o' + e.owner, e.x, e.y, function () {
-          var g = new THREE.Group();
-          S.ring(g, 0.4, 0.09, color);
-          S.cylinder(g, 0.015, 0.015, 0.45, 0x1c1a17, -0.25, 0.4, 0, 4);
-          S.box(g, 0.2, 0.13, 0.02, color, -0.15, 0.72, 0);
-          return g;
-        });
-      }
-      if (!selected.has(e.id)) return;
-      var tone = e.owner === app.human ? 0xfff3b0 : e.owner === null ? 0xffffff : 0xff8a7a;
-      if (e.w === undefined) {
-        mark(seen, 's' + e.id, 's' + tone, e.x, e.y, function () {
-          var g = new THREE.Group();
-          S.ring(g, 0.44, 0.06, tone, 0.04);
-          return g;
-        });
-      } else {
-        mark(seen, 's' + e.id, 's' + tone + ':' + e.w + 'x' + e.h, e.x + e.w / 2, e.y + e.h / 2, function () {
-          var g = new THREE.Group();
-          [-1, 1].forEach(function (side) {
-            S.box(g, e.w, 0.04, 0.07, tone, 0, 0.02, side * e.h / 2);
-            S.box(g, 0.07, 0.04, e.h, tone, side * e.w / 2, 0.02, 0);
-          });
-          return g;
-        });
-      }
-    });
-    view.marks.forEach(function (m, id) {
-      if (seen.has(id)) return;
-      view.scene.remove(m);
-      view.marks.delete(id);
-    });
   }
 
   // 放置建築的半透明預覽（城牆只用地面格子表示）
@@ -352,50 +300,33 @@
       return false;
     });
 
-    marks(app, known);
+    RTS.marks3d.update(view, app, known);
     placement(app);
     view.renderer.render(view.scene, view.camera);
   }
 
   // 素材載好且玩家選 3D 才啟用，否則顯示原本的 2D 畫面
   function apply() {
+    var was = api.active;
     api.active = !!view && wanted;
+    if (api.active && !was) view.world = null;      // 2D 期間場景沒更新，整個重建
     if (element) element.hidden = !api.active;
     RTS.depth.setLift(api.active ? 0.35 : 0.15);
   }
 
-  // three.js 與約 15 MB 的素材：玩家要看 3D 時才插入 <script>，file:// 也能用
-  var SCRIPTS = ['js/vendor/three.min.js', 'js/vendor/GLTFLoader.js', 'js/vendor/SkeletonUtils.js',
-    'js/assets/buildings.js', 'js/assets/props.js', 'js/assets/char-knight.js', 'js/assets/char-barbarian.js',
-    'js/assets/char-mage.js', 'js/assets/char-rogue.js', 'js/assets/char-rogue-hooded.js', 'js/assets/animals.js'];
   var booted = false;
-
-  // async=false：同時下載、依序執行
-  function inject(src) {
-    return new Promise(function (resolve, reject) {
-      var tag = document.createElement('script');
-      tag.src = src;
-      tag.async = false;
-      tag.onload = resolve;
-      tag.onerror = function () { reject(new Error('cannot load ' + src)); };
-      document.head.appendChild(tag);
-    });
-  }
-
-  function supported() {
-    var probe = document.createElement('canvas');
-    return !!(probe.getContext('webgl2') || probe.getContext('webgl'));
-  }
 
   function boot() {
     if (booted || !wanted || !element || api.failed) return;
     booted = true;
-    Promise.all(SCRIPTS.map(inject)).then(function () {
+    RTS.loader3d.notice(true);
+    RTS.loader3d.load().then(function () {
       var made = create(element);
       if (!made) return fail();
       return RTS.assets3d.load().then(function () {
         if (RTS.assets3d.store.failed) return fail();
         view = made;
+        RTS.loader3d.notice(false);
         apply();
       });
     }).catch(function (err) {
@@ -407,12 +338,13 @@
   function start(canvas) {
     element = canvas;
     apply();
-    if (!supported()) fail();
+    if (!RTS.loader3d.supported()) fail();
   }
 
   // 起始畫面可能已經開著，失敗時要通知它更新選項
   function fail() {
     api.failed = true;
+    RTS.loader3d.notice(false);
     if (api.onFail) api.onFail();
   }
 
@@ -420,6 +352,8 @@
     wanted = value;
     apply();
     boot();
+    // 下載中改回 2D 就收掉提示，再切回 3D 時顯示
+    RTS.loader3d.notice(value && booted && !view && !api.failed);
   }
 
   var api = {

@@ -51,7 +51,8 @@
       o.wy + 0.5 + (u.y - o.wy - 0.5) * 0.2);
     var phase = time * (bite ? 22 : 2.5) + u.id;
     var bob = { x: water.x, y: water.y + Math.sin(phase) * s * (bite ? 0.09 : 0.025) };
-    var hand = { x: p.x + u.facing * s * 0.13, y: p.y - s * 0.04 };
+    var solid = RTS.view3d && RTS.view3d.active;       // 3D 村民比 2D 小人高
+    var hand = { x: p.x + u.facing * s * 0.13, y: p.y - s * (solid ? 0.45 : 0.04) };
     var tip = { x: hand.x + u.facing * s * 0.5, y: hand.y - s * (bite ? 0.34 : 0.62) };
     ctx.save();
     ctx.lineCap = 'round';

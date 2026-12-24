@@ -78,6 +78,7 @@
     'view.legend': '畫面',
     'view.3d': '3D 立體',
     'view.2d': '2D 原版',
+    'view.loading': '3D 畫面載入中…',
 
     'difficulty.legend': '對手強度',
     'difficulty.easy': '簡單',
