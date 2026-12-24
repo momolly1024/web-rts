@@ -102,6 +102,11 @@
         <legend data-i18n="difficulty.legend"></legend>
       </fieldset>
       <div class="buttons">
+        <div id="view-picker" role="radiogroup" aria-labelledby="view-legend">
+          <span id="view-legend" data-i18n="view.legend"></span>
+          <label><input type="radio" name="view" value="3d"><b data-i18n="view.3d"></b></label>
+          <label><input type="radio" name="view" value="2d"><b data-i18n="view.2d"></b></label>
+        </div>
         <button type="button" id="overlay-primary"></button>
         <button type="button" id="overlay-stats" hidden></button>
         <button type="button" id="overlay-restart" data-i18n="button.restart"></button>
@@ -205,6 +210,7 @@
   <script src="js/view/selection-chips.js"></script>
   <script src="js/view/panel-fit.js"></script>
   <script src="js/view/stats-panel.js"></script>
+  <script src="js/view/view-picker.js"></script>
   <script src="js/view/hud.js"></script>
   <script src="js/view/input.js"></script>
   <script src="js/view/cursor.js"></script>

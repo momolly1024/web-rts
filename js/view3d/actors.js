@@ -9,6 +9,8 @@
   // 兵種外觀：base 角色模型、show 要顯示的配件、gear 自製武器、act 出手動作、size 體型
   var LOOKS = {
     villager:    { base: 'Rogue', show: [], gear: 'axe', hat: true, act: '1H_Melee_Attack_Chop', size: 0.9 },
+    // 受傷的村民：帽子掉了、變光頭，血補滿才恢復
+    hurtVillager: { base: 'Barbarian', show: ['1H_Axe'], act: '1H_Melee_Attack_Chop', size: 0.9 },
     swordsman:   { base: 'Knight', show: ['1H_Sword', 'Round_Shield', 'Knight_Helmet', 'Knight_Cape'], act: '1H_Melee_Attack_Chop' },
     spearman:    { base: 'Rogue', show: ['Rogue_Cape'], gear: 'spear', act: '1H_Melee_Attack_Stab' },
     archer:      { base: 'Rogue_Hooded', show: [], gear: 'bow', act: '1H_Ranged_Shoot' },
@@ -109,8 +111,8 @@
     };
   }
 
-  function character(type, teamColor) {
-    var look = LOOKS[type], asset = RTS.assets3d.store.models[look.base];
+  function character(name, teamColor) {
+    var look = LOOKS[name], asset = RTS.assets3d.store.models[look.base];
     var model = THREE.SkeletonUtils.clone(asset.scene);
     var color = look.cloth || teamColor;
     var hands = {};
@@ -182,6 +184,8 @@
     return g;
   }
 
+  function isHurt(u) { return u.type === 'villager' && u.hp < u.maxHp; }
+
   // 一個單位：group（位置與朝向）＋ step(u, state, dt)
   function unit(u, teamColor) {
     var color = parseInt(teamColor.slice(1), 16);
@@ -191,7 +195,7 @@
       group.add(engine);
       return { group: group, step: function (e) { engine.userData.update(e); } };
     }
-    var rider = character(u.type, color), mount = null;
+    var rider = character(isHurt(u) ? 'hurtVillager' : u.type, color), mount = null;
     if (rider.look.mount) {
       mount = beast('horse', 0.72);
       group.add(mount.model);
@@ -232,5 +236,5 @@
     };
   }
 
-  RTS.actors = { unit: unit, creature: creature, animal: animal };
+  RTS.actors = { isHurt: isHurt, unit: unit, creature: creature, animal: animal };
 })();

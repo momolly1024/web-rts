@@ -75,6 +75,10 @@
     'armorType.animal': 'Animal',
     'armorType.building': 'Building',
 
+    'view.legend': 'Graphics',
+    'view.3d': '3D',
+    'view.2d': '2D (classic)',
+
     'difficulty.legend': 'Opponent strength',
     'difficulty.easy': 'Easy',
     'difficulty.normal': 'Normal',

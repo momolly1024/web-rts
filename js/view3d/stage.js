@@ -6,7 +6,7 @@
 
   var DISTANCE = 60;
   var CORPSE = 1.3;          // 倒地動畫保留秒數
-  var view = null;
+  var view = null, element = null, wanted = true;
 
   function create(canvas) {
     var renderer;
@@ -31,7 +31,7 @@
     return {
       renderer: renderer, scene: scene, camera: camera, sun: sun,
       pool: new Map(), corpses: [], marks: new Map(), world: null, terrain: null,
-      time: 0, ghost: null, ghostKey: '', size: ''
+      time: 0, clock: 0, ghost: null, ghostKey: '', size: ''
     };
   }
 
@@ -158,15 +158,26 @@
   function actor(world, e, dt) {
     var item = view.pool.get(e.id);
     var tier = e.kind === 'unit' ? RTS.research.tier(world, e.owner, e.type) : 0;
-    var key = e.kind + e.type + e.owner + ':' + tier;
+    var key = e.kind + e.type + e.owner + ':' + tier + (e.kind === 'unit' && RTS.actors.isHurt(e) ? 'hurt' : '');
     if (!item || item.key !== key) {
+      var before = item;
       if (item) view.scene.remove(item.group);
       item = e.kind === 'unit' ? RTS.actors.unit(e, RTS.data.players[e.owner].color) : RTS.actors.creature(e);
       item.key = key;
+      item.id = e.id;
       item.x = e.x;
       item.y = e.y;
       item.still = 1;
       item.acting = 0;
+      if (before) {       // 只是換外觀：沿用位置與朝向，不要轉一下
+        item.x = before.x;
+        item.y = before.y;
+        item.angle = before.angle;
+        item.still = before.still;
+        item.acting = before.acting;
+        item.placed = before.placed;
+        item.group.rotation.y = before.group.rotation.y;
+      }
       if (tier) {
         var mounted = e.type === 'cavalry' || e.type === 'lancer';
         RTS.shapes.cylinder(item.group, 0, 0.07, 0.22, tier >= 2 ? 0xffd84a : 0xf4f1e6, 0, mounted ? 1.18 : 0.95, 0, 6);
@@ -196,7 +207,7 @@
 
   // 單位從世界消失：附近有死亡效果才播倒地（進駐主堡的單位直接移除）
   function retire(world, item, dt) {
-    var died = item.die && world.effects.some(function (fx) {
+    var died = item.die && !world.entities.has(item.id) && world.effects.some(function (fx) {
       return fx.type === 'death' && Math.hypot(fx.x2 - item.x, fx.y2 - item.y) < 0.6;
     });
     if (!died) { view.scene.remove(item.group); return; }
@@ -296,8 +307,10 @@
     if (world !== view.world) reset(world);
     var dt = Math.max(0, Math.min(0.25, world.time - view.time));
     view.time = world.time;
-    // 結束過場時模擬已停，倒地動畫改用固定步長
-    var fxDt = world.over ? 1 / 60 : dt;
+    // 結束過場時模擬已停，倒地動畫改用實際的畫面間隔
+    var now = performance.now();
+    var fxDt = world.over ? Math.min(0.1, (now - view.clock) / 1000) : dt;
+    view.clock = now;
     resize(app.cam);
     aim(app.cam);
     view.terrain.update(world, app.human);
@@ -337,20 +350,39 @@
     view.renderer.render(view.scene, view.camera);
   }
 
-  // 載入素材並啟用；失敗或網址帶 ?2d 時維持原本的 2D 畫面
+  // 素材載好且玩家選 3D 才啟用，否則顯示原本的 2D 畫面
+  function apply() {
+    api.active = !!view && wanted;
+    if (element) element.hidden = !api.active;
+    RTS.depth.setLift(api.active ? 0.35 : 0.15);
+  }
+
   function start(canvas) {
-    if (/[?&]2d\b/.test(window.location.search) || !window.THREE) return;
-    var made = create(canvas);
-    if (!made) return;
+    element = canvas;
+    apply();
+    var made = window.THREE && create(canvas);
+    if (!made) { fail(); return; }
     RTS.assets3d.load().then(function () {
-      if (RTS.assets3d.store.failed) return;
+      if (RTS.assets3d.store.failed) { fail(); return; }
       view = made;
-      RTS.depth.setLift(0.35);
-      api.active = true;
-      document.body.classList.add('view3d');
+      apply();
     });
   }
 
-  var api = { active: false, start: start, draw: draw, stats: function () { return view && view.renderer.info; } };
+  // 起始畫面可能已經開著，失敗時要通知它更新選項
+  function fail() {
+    api.failed = true;
+    if (api.onFail) api.onFail();
+  }
+
+  function setWanted(value) {
+    wanted = value;
+    apply();
+  }
+
+  var api = {
+    active: false, failed: false, onFail: null, start: start, setWanted: setWanted, draw: draw,
+    stats: function () { return view && view.renderer.info; }
+  };
   RTS.view3d = api;
 })();

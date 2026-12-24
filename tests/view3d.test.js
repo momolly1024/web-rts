@@ -38,3 +38,13 @@ test('3D 打包素材存在且涵蓋繪圖層用到的模型', () => {
     assert.ok(has(name), name);
   }
 });
+
+test('畫面模式：預設 3D，記住上次選擇，?2d 優先，存取失敗時仍可用', () => {
+  require('../js/view/view-picker.js');
+  const initial = RTS.viewPicker.initial;
+  const stored = value => () => ({ getItem: () => value });
+  assert.strictEqual(initial('', stored(null)), '3d');
+  assert.strictEqual(initial('', stored('2d')), '2d');
+  assert.strictEqual(initial('?2d', stored('3d')), '2d');
+  assert.strictEqual(initial('', () => { throw new Error('blocked'); }), '3d');
+});

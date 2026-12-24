@@ -12,8 +12,8 @@ JavaScript with HTML5 Canvas and WebGL (three.js); nothing to install and no bui
 Double-click `index.html` (`file://` works). A desktop browser such as Chrome or Edge with a
 mouse and keyboard is recommended.
 
-The game renders in 3D by default; add `?2d` to the URL for the original 2D view (also used
-automatically when WebGL is unavailable). Asset sources and licences: [js/assets/CREDITS.md](js/assets/CREDITS.md).
+The game renders in 3D by default; the start dialog switches to the original 2D view and
+remembers the choice (`?2d` starts in 2D; 2D is also used when WebGL is unavailable). Asset sources and licences: [js/assets/CREDITS.md](js/assets/CREDITS.md).
 
 ## How to play
 
@@ -495,6 +495,7 @@ js/view/                Rendering and input
   panel-fit.js          Shrinks command buttons to fit
   sound-events.js       Which sounds the current frame should make
   sound.js              Synthesized sound effects and the on/off setting
+  view-picker.js        3D/2D choice on the start dialog
   stats-panel.js        Statistics table and army chart on the result dialog
   hud.js                Top bar, panel, dialogs
   input.js              Mouse, keyboard, scrolling

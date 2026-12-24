@@ -75,6 +75,10 @@
     'armorType.animal': '動物',
     'armorType.building': '建築',
 
+    'view.legend': '畫面',
+    'view.3d': '3D 立體',
+    'view.2d': '2D 原版',
+
     'difficulty.legend': '對手強度',
     'difficulty.easy': '簡單',
     'difficulty.normal': '普通',

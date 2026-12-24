@@ -45,6 +45,8 @@
     app.alerts = RTS.alert.create();
     var enemyTownLost = RTS.alert.watchTowns();
     var civs = RTS.civPicker.create(app, $('civ-picker'), $('civ-badge'), $('topbar'));
+    var views = RTS.viewPicker.create($('view-picker'), RTS.view3d,
+      function () { return window.localStorage; }, window.location.search);
 
     function watchAttacks() {
       if (app.alerts.update(app.world, app.human)) {
@@ -252,6 +254,7 @@
       var picking = kind === 'restart' || kind === 'over' || (kind === 'help' && app.world.tick === 0);
       $('difficulty-picker').hidden = !picking;
       civs.show(picking);
+      views.show(picking);
       if (picking) {
         $('difficulty-picker').querySelector('input[value="' + app.chosenDifficulty + '"]').checked = true;
       }

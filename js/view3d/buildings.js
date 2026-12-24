@@ -37,14 +37,29 @@
     return object;
   }
 
-  function fences(group, look, size) {
-    var half = size / 2 - 0.08, piece = (half * 2) / Math.max(1, Math.round(size));
-    var count = Math.round(half * 2 / piece);
-    for (var i = 0; i < count; i++) {
-      var at = -half + piece * (i + 0.5);
-      [[at, -half, 0], [at, half, 0], [-half, at, Math.PI / 2], [half, at, Math.PI / 2]].forEach(function (p) {
-        place(group, 'fence_wood_straight', look, piece, 0.45, p[0], p[1], p[2]);
+  // 木柵欄：四邊立柱加兩道橫桿圍成一圈，正面（+z）中間留入口
+  function fences(group, size) {
+    var S = RTS.shapes, half = size / 2 - 0.1, n = Math.round(half * 2 / 0.55), step = half * 2 / n;
+    var door = Math.floor(n / 2);                    // 入口是正面的哪一段
+    function post(x, z) {
+      S.box(group, 0.09, 0.36, 0.09, WOOD, x, 0, z);
+      S.box(group, 0.11, 0.04, 0.11, DIRT, x, 0.36, z);
+    }
+    function rails(x, z, alongX) {
+      [0.12, 0.25].forEach(function (y) {
+        S.box(group, alongX ? step : 0.045, 0.055, alongX ? 0.045 : step, DIRT, x, y, z);
       });
+    }
+    for (var i = 0; i < n; i++) {
+      var at = -half + step * i, mid = at + step / 2;
+      post(at, -half);
+      post(half, at);
+      post(-at, half);
+      post(-half, -at);
+      rails(mid, -half, true);
+      rails(half, mid, false);
+      rails(-half, mid, false);
+      if (i !== door) rails(mid, half, true);
     }
   }
 
@@ -75,7 +90,7 @@
   function extras(group, type, look, w) {
     var h = w / 2;
     if (type === 'stable') {
-      fences(group, look, w);
+      fences(group, w);
       var horse = RTS.actors.animal('horse', 0.85);
       horse.position.set(h * 0.35, 0, h * 0.4);
       horse.rotation.y = -0.8;
@@ -158,7 +173,7 @@
       farm(body, look, w);
       group.userData.crops = body.userData.crops;
     } else if (type === 'pen') {
-      fences(body, look, w);
+      fences(body, w);
       flag(body, look, -w / 2 + 0.15, -w / 2 + 0.15, 0.7);
     } else if (type === 'tower') {
       tower(body, look, w);

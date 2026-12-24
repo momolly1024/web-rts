@@ -10,7 +10,7 @@
 
 雙擊 `index.html`（`file://` 即可）。建議使用桌面版 Chrome 或 Edge，需要滑鼠與鍵盤。
 
-畫面預設是 3D；網址加 `?2d` 可改用原本的 2D 畫面（不支援 WebGL 時也會自動使用 2D）。
+畫面預設是 3D；起始畫面可改選原本的 2D（會記住選擇；網址加 `?2d` 以 2D 開場，不支援 WebGL 時自動使用 2D）。
 3D 素材來源與授權見 [js/assets/CREDITS.md](js/assets/CREDITS.md)。
 
 ## 玩法
@@ -436,6 +436,7 @@ js/view/                繪圖與輸入
   panel-fit.js          指令按鈕縮放
   sound-events.js       判斷這一幀該出哪些聲音
   sound.js              合成音效與開關設定
+  view-picker.js        起始畫面的 3D／2D 選擇
   stats-panel.js        結束視窗的統計表與軍隊規模折線圖
   hud.js                資源列、面板、覆蓋視窗
   input.js              滑鼠、鍵盤、鏡頭捲動
