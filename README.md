@@ -361,7 +361,7 @@ Gathering, building, combat, attack warnings and the final town center collapse 
 files, no music). Only events on screen are heard, except the warning. The top bar button turns
 sound off, and the choice is remembered.
 
-Background music is an original tune synthesized the same way: a slow plucked theme in peace, a faster one during fights (switching back about 8 seconds after). The Music button toggles it separately; it starts after your first click or key press.
+Background music is an original tune synthesized the same way: a slow plucked theme in peace, low brass with war drums during fights (switching back about 8 seconds after). The Music button toggles it separately; it starts after your first click or key press.
 
 ## Controls
 

@@ -21,29 +21,43 @@
       { root: 48, melody: [67, 69, 72, 0, 71, 67, 64, 67] },
       { root: 50, melody: [62, 0, 0, 0, 69, 0, 0, 0] }
     ] },
-    // 較快，加鼓與低音反覆音型
-    battle: { bpm: 132, bars: [
-      { root: 50, melody: [74, 0, 74, 77, 74, 0, 72, 69] },
-      { root: 50, melody: [74, 0, 74, 77, 81, 0, 79, 77] },
-      { root: 46, melody: [77, 0, 74, 70, 74, 0, 77, 0] },
-      { root: 48, melody: [76, 0, 72, 67, 72, 76, 79, 0] }
+    // 慢而沉：低音域銅管長音配戰鼓
+    battle: { bpm: 72, bars: [
+      { root: 50, melody: [62, 0, 0, 0, 65, 0, 64, 0] },
+      { root: 46, melody: [62, 0, 0, 0, 58, 0, 0, 0] },
+      { root: 48, melody: [60, 0, 0, 0, 64, 0, 67, 0] },
+      { root: 45, melody: [64, 0, 0, 0, 0, 0, 0, 0] },
+      { root: 50, melody: [65, 0, 0, 0, 67, 0, 69, 0] },
+      { root: 43, melody: [67, 0, 0, 0, 62, 0, 0, 0] },
+      { root: 45, melody: [64, 0, 65, 0, 64, 0, 61, 0] },
+      { root: 50, melody: [62, 0, 0, 0, 0, 0, 0, 0] }
     ] }
   };
 
   function frequency(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
 
+  // 從這一步起到下一個音或小節結束共幾步
+  function held(melody, at) {
+    var end = at + 1;
+    while (end < 8 && !melody[end]) end++;
+    return end - at;
+  }
+
   // 某一步（八分音符序號）要發出的聲音：{ kind, midi, time（秒） }
   function notes(mood, step) {
     var tune = TUNES[mood], beat = 60 / tune.bpm, eighth = step % 8;
-    var bar = tune.bars[Math.floor(step / 8) % tune.bars.length], out = [];
-    if (bar.melody[eighth]) out.push({ kind: mood === 'calm' ? 'pluck' : 'horn', midi: bar.melody[eighth], time: beat * (mood === 'calm' ? 2.2 : 0.8) });
+    var bar = tune.bars[Math.floor(step / 8) % tune.bars.length], note = bar.melody[eighth], out = [];
     if (mood === 'calm') {
+      if (note) out.push({ kind: 'pluck', midi: note, time: beat * 2.2 });
       if (eighth === 0) out.push({ kind: 'drone', midi: bar.root - 12, time: beat * 4 });
       if (eighth === 2 || eighth === 6) out.push({ kind: 'pluck', midi: bar.root + 7, time: beat * 1.5 });
     } else {
-      out.push({ kind: 'bass', midi: bar.root - 12 + (eighth === 3 || eighth === 6 ? 7 : 0), time: beat * 0.45 });
-      if (eighth % 4 === 0) out.push({ kind: 'kick', time: 0.14 });
-      if (eighth % 4 === 2 || eighth === 7) out.push({ kind: 'snare', time: 0.09 });
+      if (note) out.push({ kind: 'brass', midi: note, time: beat * held(bar.melody, eighth) / 2 });
+      if (eighth === 0) {
+        out.push({ kind: 'drone', midi: bar.root - 12, time: beat * 4.2 });
+        out.push({ kind: 'bass', midi: bar.root - 12, time: beat * 3.5 });
+      }
+      if (eighth === 0 || eighth === 5) out.push({ kind: 'kick', time: 0.4 });
     }
     return out;
   }
@@ -65,7 +79,7 @@
 
   // env.storage：回傳 localStorage 的函式；env.AudioContext：瀏覽器的建構子（沒有就靜音）
   function create(env) {
-    var on = true, audio = null, master = null, noise = null;
+    var on = true, audio = null, master = null;
     var mood = 'calm', step = 0, next = 0, battleUntil = 0, world = null;
     try { on = env.storage().getItem(STORAGE_KEY) !== 'off'; } catch (e) { on = true; }
 
@@ -77,9 +91,6 @@
         master = audio.createGain();
         master.gain.value = VOLUME;
         master.connect(audio.destination);
-        noise = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.2), audio.sampleRate);
-        var samples = noise.getChannelData(0);
-        for (var i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
       }
       if (audio.state === 'suspended') audio.resume();
     }
@@ -104,16 +115,7 @@
     }
 
     function sound(n, start) {
-      if (n.kind === 'snare') {
-        var source = audio.createBufferSource(), filter = audio.createBiquadFilter();
-        source.buffer = noise;
-        filter.type = 'highpass';
-        filter.frequency.value = 1800;
-        source.connect(filter);
-        filter.connect(envelope(start, 0.35, 0.002, n.time));
-        source.start(start);
-        source.stop(start + n.time);
-      } else if (n.kind === 'kick') {
+      if (n.kind === 'kick') {
         var drum = osc('sine', 120, start, n.time, envelope(start, 1, 0.002, n.time));
         drum.frequency.exponentialRampToValueAtTime(45, start + n.time);
       } else {
@@ -124,11 +126,19 @@
         } else if (n.kind === 'drone') {
           osc('sine', f, start, n.time, envelope(start, 0.35, n.time * 0.3, n.time));
           osc('sine', f * 1.5, start, n.time, envelope(start, 0.15, n.time * 0.4, n.time));
+        } else if (n.kind === 'brass') {
+          // 兩支微微錯開的鋸齒波，慢起音，聽起來像一排號角
+          var dark = audio.createBiquadFilter();
+          dark.type = 'lowpass';
+          dark.frequency.value = 900;
+          dark.connect(envelope(start, 0.45, 0.18, n.time * 1.1));
+          osc('sawtooth', f, start, n.time * 1.1, dark);
+          osc('sawtooth', f * 1.006, start, n.time * 1.1, dark);
         } else {
           var soft = audio.createBiquadFilter();
           soft.type = 'lowpass';
-          soft.frequency.value = n.kind === 'horn' ? 1700 : 600;
-          soft.connect(envelope(start, n.kind === 'horn' ? 0.55 : 0.75, 0.02, n.time));
+          soft.frequency.value = 600;
+          soft.connect(envelope(start, 0.5, 0.02, n.time));
           osc('sawtooth', f, start, n.time, soft);
         }
       }
