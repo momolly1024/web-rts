@@ -136,7 +136,9 @@
   function healthBar(ctx, cam, world, e) {
     var unit = e.w === undefined;
     var width = cam.scale * (unit ? 0.7 : (e.w + e.h) * 0.4);
-    var top = above(cam, e, unit ? 0.78 : RTS.depth.topOf(e, unit ? 0 : ageOf(world, e)) + 0.15);
+    var solid = RTS.view3d && RTS.view3d.active;
+    var lift = solid ? (e.type === 'cavalry' || e.type === 'lancer' ? 1.5 : 1.22) : 0.78;
+    var top = above(cam, e, unit ? lift : RTS.depth.topOf(e, unit ? 0 : ageOf(world, e)) + 0.15);
     var ratio = Math.max(0, e.hp / e.maxHp);
     ctx.fillStyle = '#1c1a17';
     ctx.fillRect(top.x - width / 2 - 1, top.y - 1, width + 2, 6);
@@ -242,13 +244,14 @@
     var dir = spot.dir, area = RTS.world.footprint(type, dir);
     var check = RTS.construction.canPlace(app.world, app.human, type, spot.tx, spot.ty, dir);
     var ok = check.ok && RTS.world.canAfford(app.world, app.human, RTS.data.buildings[type].cost);
+    var solid = RTS.view3d && RTS.view3d.active;     // 3D 模式的建築預覽由 view3d 畫
     path(ctx, RTS.camera.quad(cam, spot.tx, spot.ty, area.w, area.h));
     ctx.fillStyle = ok ? 'rgba(90,220,90,0.4)' : 'rgba(230,60,40,0.55)';
     ctx.fill();
     var ghost = { kind: 'building', type: type, owner: app.human, x: spot.tx, y: spot.ty, w: area.w, h: area.h };
     if (RTS.data.buildings[type].attack) RTS.towerRange.ring(ctx, app, ghost);
     ctx.globalAlpha = 0.6;
-    RTS.depth.slices(ghost).forEach(function (s) {
+    if (!solid) RTS.depth.slices(ghost).forEach(function (s) {
       local(ctx, cam, s.x, s.y, function () {
         RTS.sprites.building(ctx, type, s.w, RTS.data.players[app.human], null, app.world.players[app.human].civ, s.part, dir,
           RTS.research.age(app.world, app.human));
@@ -276,10 +279,14 @@
 
   function draw(ctx, app) {
     var world = app.world, cam = app.cam;
-    ctx.fillStyle = '#14202b';
-    ctx.fillRect(0, 0, cam.viewW, cam.viewH);
-    RTS.scenery.draw(ctx, cam);
-    RTS.ground.draw(ctx, world, cam, app.human);
+    var solid = !!(RTS.view3d && RTS.view3d.active);   // 3D 模式：場景在下層畫布，這裡只畫覆蓋資訊
+    if (solid) ctx.clearRect(0, 0, cam.viewW, cam.viewH);
+    else {
+      ctx.fillStyle = '#14202b';
+      ctx.fillRect(0, 0, cam.viewW, cam.viewH);
+      RTS.scenery.draw(ctx, cam);
+      RTS.ground.draw(ctx, world, cam, app.human);
+    }
 
     var known = RTS.fog.perceived(world, app.human);
     var falling = RTS.finale.ghost(app);      // 結束過場中正在崩塌的主堡（已從世界移除，另外補進來一起排序）
@@ -290,18 +297,19 @@
     // 農田這類平地建築貼在地面，先畫，站在上面的單位才不會被蓋住
     var flat = visible.filter(isFlat);
     visible = visible.filter(function (e) { return !isFlat(e); });
-    flat.forEach(function (e) {
+    if (!solid) flat.forEach(function (e) {
       if (e.ghost) ctx.globalAlpha = 0.55;
       drawEntity(ctx, cam, e, world);
       ctx.globalAlpha = 1;
     });
     RTS.towerRange.draw(ctx, app, known);      // 塔在畫面外時射程圈仍可能看得到
     var selected = new Set(app.selection);
-    flat.concat(visible).forEach(function (e) { if (selected.has(e.id)) selectionMark(ctx, cam, e, app.human); });
+    if (!solid) flat.concat(visible).forEach(function (e) { if (selected.has(e.id)) selectionMark(ctx, cam, e, app.human); });
 
     var parts = [];
     visible.forEach(function (e) { parts.push.apply(parts, RTS.depth.slices(e)); });
-    RTS.depth.sort(parts).forEach(function (e) {
+    if (solid) visible.forEach(function (e) { if (e.kind === 'unit') RTS.fishingView.rod(ctx, cam, e, world.time); });
+    else RTS.depth.sort(parts).forEach(function (e) {
       if (e.ghost) ctx.globalAlpha = 0.55;      // 記憶中的舊樣貌畫淡一些
       drawEntity(ctx, cam, e, world);
       ctx.globalAlpha = 1;

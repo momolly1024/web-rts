@@ -23,6 +23,7 @@
     storage: function () { return window.localStorage; },
     AudioContext: window.AudioContext || window.webkitAudioContext
   });
+  if (RTS.view3d) RTS.view3d.start(document.getElementById('game3d'));
   app.hud = RTS.hud.create(app);
   app.notify = app.hud.notify;
 
@@ -220,6 +221,7 @@
     if (!app.selection.length) app.placement = app.mode = null;
     RTS.finale.update(app, dt);
     RTS.input.scroll(app, dt);
+    if (RTS.view3d && RTS.view3d.active) RTS.view3d.draw(app);
     RTS.render.draw(ctx, app);
     RTS.finale.draw(ctx, app);
     RTS.cursor.update(app, canvas);

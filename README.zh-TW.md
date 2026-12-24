@@ -2,13 +2,16 @@
 
 [English](README.md) | 繁體中文
 
-原創的中世紀即時戰略原型：單機對電腦，純 JavaScript + HTML5 Canvas，零相依、免建置。
+原創的中世紀即時戰略原型：單機對電腦，純 JavaScript + HTML5 Canvas／WebGL（three.js），免安裝、免建置。
 
 **線上遊玩：** https://momolly1024.github.io/web-rts/
 
 ## 開始遊戲
 
 雙擊 `index.html`（`file://` 即可）。建議使用桌面版 Chrome 或 Edge，需要滑鼠與鍵盤。
+
+畫面預設是 3D；網址加 `?2d` 可改用原本的 2D 畫面（不支援 WebGL 時也會自動使用 2D）。
+3D 素材來源與授權見 [js/assets/CREDITS.md](js/assets/CREDITS.md)。
 
 ## 玩法
 
@@ -437,6 +440,17 @@ js/view/                繪圖與輸入
   hud.js                資源列、面板、覆蓋視窗
   input.js              滑鼠、鍵盤、鏡頭捲動
   cursor.js             依右鍵動作切換游標圖示
+js/view3d/              3D 畫面（場景畫在下層畫布，覆蓋資訊仍由 js/view/ 畫）
+  assets.js             解析打包的模型、共用材質
+  shapes.js             幾何圖形小工具
+  buildings.js          建築外觀（時代、民族、轉向、工地）
+  structures.js         城牆、城門、天然物件、攻城器械
+  actors.js             單位與動物的模型和動作
+  terrain.js            地面、迷霧、地圖外景觀
+  stage.js              鏡頭、燈光、場景與世界狀態同步
+js/assets/              打包好的 3D 素材（tools/build-assets.js 產生）
+js/vendor/              three.js r147、GLTFLoader、SkeletonUtils
+tools/                  素材打包腳本（只在更換素材時執行）
 js/main.js              啟動與主迴圈
 tests/                  node 測試
 ```

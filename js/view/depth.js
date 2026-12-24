@@ -4,7 +4,7 @@
   var RTS = globalThis.RTS || (globalThis.RTS = {});
 
   var NODE_SCALE = 1.25;      // 天然物件放大，填滿寬 2 單位的菱形格
-  var UNIT_LIFT = 0.15;       // 單位命中點比位置高一點（畫面單位 = 格）
+  var unitLift = 0.15;        // 單位命中點比位置高一點（畫面單位 = 格）；3D 模型較高，由 setLift 調整
   var UNIT_REACH = 0.5;
   // 建築牆身高度（點牆面可選取），天然物件外形高度與半寬
   var WALL = {
@@ -66,7 +66,7 @@
 
   function unitAnchor(cam, e) {
     var p = RTS.camera.worldToScreen(cam, e.x, e.y);
-    return { x: p.x, y: p.y - UNIT_LIFT * cam.scale };
+    return { x: p.x, y: p.y - unitLift * cam.scale };
   }
 
   // 線段 a-b 是否碰到矩形（Liang-Barsky）
@@ -121,6 +121,7 @@
 
   RTS.depth = {
     NODE_SCALE: NODE_SCALE, topOf: topOf, key: key, slices: slices, sort: sort, inView: inView,
+    setLift: function (value) { unitLift = value; },
     unitAnchor: unitAnchor, hits: hits, pick: pick, ownInRect: ownInRect
   };
 })();

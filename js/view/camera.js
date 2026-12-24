@@ -110,8 +110,19 @@
     };
   }
 
+  // 3D 畫面用的正交鏡頭參數。世界 (x, y) 對到 3D 的 (x, 高度, y)；
+  // 水平轉 45 度、俯角 30 度時，地面投影和上面的 project 逐像素一致，所以點選與框選不必另寫。
+  function orthoView(cam) {
+    var unit = cam.scale * Math.SQRT2;      // 3D 一單位在螢幕上的像素
+    return {
+      target: screenToWorld(cam, cam.viewW / 2, cam.viewH / 2),
+      halfW: cam.viewW / 2 / unit, halfH: cam.viewH / 2 / unit,
+      yaw: Math.PI / 4, elevation: Math.PI / 6
+    };
+  }
+
   RTS.camera = {
-    project: project, unproject: unproject, create: create,
+    orthoView: orthoView, project: project, unproject: unproject, create: create,
     worldToScreen: worldToScreen, screenToWorld: screenToWorld, quad: quad, focusPoint: focusPoint,
     pan: pan, centerOn: centerOn, zoomAt: zoomAt, resize: resize, visibleTiles: visibleTiles, onScreen: onScreen
   };
