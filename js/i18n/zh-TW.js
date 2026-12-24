@@ -203,6 +203,8 @@
 
     'hud.soundOn': '音效：開',
     'hud.soundOff': '音效：關',
+    'hud.musicOn': '音樂：開',
+    'hud.musicOff': '音樂：關',
     'civ.legend': '你的民族（電腦隨機）',
     'civ.random': '隨機',
     'civ.randomSummary': '開局時抽一個民族',

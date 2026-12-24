@@ -263,7 +263,7 @@ h2 { font-size: 22px; color: var(--brass); }
 }
 
 /* 中等寬度的上方列放不下全部按鈕，按鈕改浮在上方列下方右側（左邊留給民族標示） */
-@media (min-width: 621px) and (max-width: 1260px) {
+@media (min-width: 621px) and (max-width: 1760px) {
   #topbar nav {
     position: fixed; top: 56px; right: 8px; flex-wrap: wrap; justify-content: flex-end;
     max-width: calc(100% - 330px);
@@ -295,7 +295,8 @@ h2 { font-size: 22px; color: var(--brass); }
   }
   #difficulty .prefix { display: inline; }
   #btn-sound { position: fixed; top: 84px; right: 8px; padding: 2px 8px; font-size: 12px; background: var(--oak); }
-  #btn-fullscreen { top: 112px; padding: 3px; }
+  #btn-music { position: fixed; top: 112px; right: 8px; padding: 2px 8px; font-size: 12px; background: var(--oak); }
+  #btn-fullscreen { top: 140px; padding: 3px; }
   #hint { top: 86px; }
   #toast { bottom: 310px; }      /* 讓開左下角的村民按鈕與右下角小地圖 */
   #minimap { width: 124px; height: 76px; right: 8px; }

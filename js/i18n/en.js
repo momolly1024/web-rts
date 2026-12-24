@@ -203,6 +203,8 @@
 
     'hud.soundOn': 'Sound: on',
     'hud.soundOff': 'Sound: off',
+    'hud.musicOn': 'Music: on',
+    'hud.musicOff': 'Music: off',
     'civ.legend': 'Your people (the computer picks at random)',
     'civ.random': 'Random',
     'civ.randomSummary': 'One people is drawn when the game starts',

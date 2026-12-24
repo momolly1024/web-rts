@@ -361,6 +361,8 @@ Gathering, building, combat, attack warnings and the final town center collapse 
 files, no music). Only events on screen are heard, except the warning. The top bar button turns
 sound off, and the choice is remembered.
 
+Background music is an original tune synthesized the same way: a slow plucked theme in peace, a faster one during fights (switching back about 8 seconds after). The Music button toggles it separately; it starts after your first click or key press.
+
 ## Controls
 
 | Input | Action |
@@ -496,6 +498,7 @@ js/view/                Rendering and input
   panel-fit.js          Shrinks command buttons to fit
   sound-events.js       Which sounds the current frame should make
   sound.js              Synthesized sound effects and the on/off setting
+  music.js              Synthesized background music (calm/battle) and its on/off setting
   view-picker.js        3D/2D choice on the start dialog
   stats-panel.js        Statistics table and army chart on the result dialog
   hud.js                Top bar, panel, dialogs

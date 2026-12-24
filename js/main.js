@@ -23,6 +23,10 @@
     storage: function () { return window.localStorage; },
     AudioContext: window.AudioContext || window.webkitAudioContext
   });
+  app.music = RTS.music.create({
+    storage: function () { return window.localStorage; },
+    AudioContext: window.AudioContext || window.webkitAudioContext
+  });
   if (RTS.view3d) RTS.view3d.start(document.getElementById('game3d'));
   app.hud = RTS.hud.create(app);
   app.notify = app.hud.notify;
@@ -164,8 +168,10 @@
   click('btn-shelter', app.shelterVillagers);
   click('btn-help', app.toggleHelp);
   click('btn-sound', app.sound.toggle);
+  click('btn-music', app.music.toggle);
   ['pointerdown', 'keydown'].forEach(function (type) {
     window.addEventListener(type, app.sound.unlock, true);
+    window.addEventListener(type, app.music.unlock, true);
   });
   click('btn-restart', app.askRestart);
   click('btn-surrender', app.askSurrender);
@@ -227,6 +233,7 @@
     RTS.cursor.update(app, canvas);
     app.hud.update(dt);
     app.sound.frame(app);
+    app.music.frame(app);
     app.minimap.update(dt);
     window.requestAnimationFrame(frame);
   }

@@ -100,6 +100,7 @@
       updateFullscreen();
       text($('difficulty-name'), t('difficulty.' + app.ai.difficulty));
       text($('btn-sound'), t(app.sound.enabled() ? 'hud.soundOn' : 'hud.soundOff'));
+      text($('btn-music'), t(app.music.enabled() ? 'hud.musicOn' : 'hud.musicOff'));
       civs.update();
       text($('age-name'), t('age.' + RTS.research.age(world, app.human)));
     }
