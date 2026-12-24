@@ -29,23 +29,11 @@
 
   function sanitized(name) { return name.replace(/[\[\]\.:\/]/g, ''); }
 
-  function clothMaterial(color) {
-    return RTS.assets3d.material('cloth' + color, function () {
-      return new THREE.MeshLambertMaterial({ map: RTS.assets3d.store.grayAtlas, color: color, skinning: true });
-    });
-  }
-
   // 每個角色的色盤不同：依模型名稱各做一份灰階衣服材質
   function teamCloth(base, source, color) {
     return RTS.assets3d.material('team' + base + color, function () {
-      var img = source.map.image, c = document.createElement('canvas');
-      c.width = img.width;
-      c.height = img.height;
-      var g = c.getContext('2d');
-      g.filter = 'grayscale(1) brightness(1.55)';
-      g.drawImage(img, 0, 0);
       // 不能用 map.clone()：複本與原貼圖共用影像，改了會讓整隻角色都變灰
-      var t = new THREE.CanvasTexture(c);
+      var t = new THREE.CanvasTexture(RTS.assets3d.grayscale(source.map.image));
       t.flipY = false;
       t.encoding = THREE.LinearEncoding;
       return new THREE.MeshLambertMaterial({ map: t, color: color });
@@ -69,10 +57,9 @@
       S.box(g, 0.1, 0.34, 0.42, IRON, 0, 0.45, 0.18);
     } else {
       var r = kind === 'longbow' ? 1.05 : 0.75;
-      var arc = new THREE.Mesh(new THREE.TorusGeometry(r, 0.06, 5, 12, Math.PI * 0.8), RTS.assets3d.flat(WOOD));
+      var arc = S.arc(g, r, 0.06, Math.PI * 0.8, WOOD);
       arc.rotation.set(0, -Math.PI / 2, -Math.PI * 0.4);
       arc.position.z = -r * 0.55;
-      g.add(arc);
       var string = S.cylinder(g, 0.015, 0.015, r * 1.9, BONE, 0, -r * 0.95, -r * 0.24, 4);
       string.castShadow = false;
     }
@@ -87,6 +74,26 @@
     S.cylinder(g, 0.51, 0.53, 0.1, 0x8a5f36, 0, 0.09, 0, 14);
     g.position.y = 0.86;
     return g;
+  }
+
+  // 村民背上扛的東西，依資源種類切換（單位是角色模型的原始尺寸）
+  function load() {
+    var S = RTS.shapes, g = new THREE.Group(), kinds = {};
+    ['food', 'wood', 'gold', 'stone'].forEach(function (name) { g.add(kinds[name] = new THREE.Group()); });
+    S.ball(kinds.food, 0.34, 0xb8285a, 0, 0, 0);
+    S.box(kinds.food, 0.14, 0.18, 0.14, 0xe9e2cf, 0, 0.26, 0);
+    [-0.13, 0.19].forEach(function (y, i) {
+      S.cylinder(kinds.wood, 0.17, 0.17, 1.1, WOOD, 0, -0.55, 0, 7);
+      var log = kinds.wood.children[i];
+      log.rotation.z = Math.PI / 2;
+      log.position.set(0, y, 0);
+    });
+    [[-0.16, 0, 0.3], [0.2, 0.05, 0.24], [0, 0.28, 0.22]].forEach(function (p) {
+      S.gem(kinds.gold, p[2], 0xf7c531, p[0], p[1], 0);
+      S.ball(kinds.stone, p[2] * 0.95, 0x9aa0a6, p[0], p[1], 0);
+    });
+    g.position.set(0, 1.05, -0.55);
+    return { group: g, show: function (name) { for (var k in kinds) kinds[k].visible = k === name; } };
   }
 
   // 共用的動作控制：play(名稱) 會淡入切換
@@ -195,18 +202,24 @@
       group.add(engine);
       return { group: group, step: function (e) { engine.userData.update(e); } };
     }
-    var rider = character(isHurt(u) ? 'hurtVillager' : u.type, color), mount = null;
+    var rider = character(isHurt(u) ? 'hurtVillager' : u.type, color), mount = null, saddle = null, pack = null;
+    if (u.type === 'villager') {
+      pack = load();
+      pack.show(null);
+      rider.model.add(pack.group);
+    }
     if (rider.look.mount) {
       mount = beast('horse', 0.72);
       group.add(mount.model);
       rider.model.position.set(0, 0.22, -0.05);
       rider.model.scale.multiplyScalar(0.85);
-      group.add(RTS.shapes.box(null, 0.26, 0.06, 0.34, color, 0, 0.4, -0.04));
+      group.add(saddle = RTS.shapes.box(null, 0.26, 0.06, 0.34, color, 0, 0.4, -0.04));
     }
     group.add(rider.model);
     return {
       group: group,
       step: function (e, state, dt) {
+        if (pack) pack.show(e.carry.amount > 0 ? e.carry.resource : null);
         if (mount) {
           mount.anim.play(state === 'move' ? 'Gallop' : 'Idle');
           mount.anim.update(dt);
@@ -217,7 +230,17 @@
         else rider.anim.play('Idle');
         rider.anim.update(dt);
       },
-      die: function (dt) { rider.anim.play('Death_A', true); rider.anim.update(dt); }
+      die: function (dt) {
+        rider.anim.play('Death_A', true);
+        rider.anim.update(dt);
+        if (!mount) return;
+        // 騎士落到馬旁的地上，馬跟著倒下
+        saddle.visible = false;
+        rider.model.position.y = Math.max(0, rider.model.position.y - dt * 0.9);
+        rider.model.position.x = Math.min(0.4, rider.model.position.x + dt * 1.6);
+        mount.anim.play('Death', true);
+        mount.anim.update(dt);
+      }
     };
   }
 

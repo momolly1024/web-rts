@@ -133,11 +133,14 @@
     return { x: p.x, y: p.y - height * cam.scale };
   }
 
+  // 3D 模型比人形矮或高的血條高度（格的投影單位），未列出的用 1.22
+  var SOLID_LIFT = { cavalry: 1.5, lancer: 1.5, ram: 0.95, sheep: 0.9, lamb: 0.65, deer: 1.25, boar: 0.85 };
+
   function healthBar(ctx, cam, world, e) {
     var unit = e.w === undefined;
     var width = cam.scale * (unit ? 0.7 : (e.w + e.h) * 0.4);
     var solid = RTS.view3d && RTS.view3d.active;
-    var lift = solid ? (e.type === 'cavalry' || e.type === 'lancer' ? 1.5 : 1.22) : 0.78;
+    var lift = solid ? SOLID_LIFT[e.type] || 1.22 : 0.78;
     var top = above(cam, e, unit ? lift : RTS.depth.topOf(e, unit ? 0 : ageOf(world, e)) + 0.15);
     var ratio = Math.max(0, e.hp / e.maxHp);
     ctx.fillStyle = '#1c1a17';

@@ -64,7 +64,8 @@ clone 只看得到**已 push** 的提交，換電腦前要先 push，未推送�
 - 做法：模擬與 AI 完全不動；`js/view3d/` 用正交鏡頭畫在下層畫布（俯角 30 度、轉 45 度，與原等角投影逐像素一致，
   點選、框選、放置、小地圖不用改），血條、集結旗、放置格線、箭矢、石彈仍由 `js/view/render.js` 畫在上層。
 - 素材：KayKit 中世紀建築與角色、Quaternius 動物（皆 CC0）、three.js r147（MIT，最後支援傳統 `<script>` 的 GLTFLoader）。
-  `node tools/build-assets.js` 可重新下載打包；素材約 15 MB，上線前要考慮載入時間。
+  `node tools/build-assets.js` 可重新下載打包；素材約 15 MB，上線前要考慮載入時間；
+  three.js 與素材只在選 3D 時由 `js/view3d/stage.js` 插入 `<script>`，2D 玩家不下載（新增素材檔要加進該清單）。
 - 起始畫面可選 3D／2D（使用者要求），記在 `localStorage`；網址加 `?2d` 以 2D 開場；WebGL 不能用或素材載入失敗時也自動用 2D。
 - 村民平時戴草帽；受傷（生命不滿）時變光頭，補滿才戴回（使用者 2026-12-24 要求，只在 3D）。
 - 開發者定的細節（可再調）：兵種對應的角色與自製武器（`js/view3d/actors.js`）、民族用染色加角落小裝飾區分、

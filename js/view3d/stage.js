@@ -6,7 +6,7 @@
 
   var DISTANCE = 60;
   var CORPSE = 1.3;          // 倒地動畫保留秒數
-  var view = null, element = null, wanted = true;
+  var view = null, element = null, wanted = false;     // 起始畫面讀到玩家的選擇後才會設定
 
   function create(canvas) {
     var renderer;
@@ -64,16 +64,22 @@
     view.renderer.setSize(cam.viewW, cam.viewH, false);
   }
 
+  // 移除物件；角色骨架的貼圖要另外釋放
+  function drop(group) {
+    view.scene.remove(group);
+    group.traverse(function (o) { if (o.isSkinnedMesh) o.skeleton.dispose(); });
+  }
+
   // 換一局：清掉舊物件，重鋪地面
-  function reset(world) {
-    view.pool.forEach(function (item) { view.scene.remove(item.group); });
-    view.corpses.forEach(function (item) { view.scene.remove(item.group); });
+  function reset(world, cam) {
+    view.pool.forEach(function (item) { drop(item.group); });
+    view.corpses.forEach(function (item) { drop(item.group); });
     view.marks.forEach(function (m) { view.scene.remove(m); });
     view.pool.clear();
     view.marks.clear();
     view.corpses = [];
     if (view.terrain) view.terrain.dispose();
-    view.terrain = RTS.terrain3d.create(view.scene, world.map);
+    view.terrain = RTS.terrain3d.create(view.scene, world.map, cam);
     view.world = world;
     view.time = world.time;
   }
@@ -112,7 +118,7 @@
       dimmed = !!e.ghost;
       key = [e.type, e.owner, civ, age, e.dir, e.w, stage, variant, dimmed, links && [links.e, links.w, links.s, links.n]].join('|');
       make = function () {
-        var look = { owner: e.owner, civ: civ, age: age || 0, dir: e.dir, stage: stage, variant: variant };
+        var look = { owner: e.owner, civ: civ, age: age || 0, dir: e.dir, h: e.h, stage: stage, variant: variant };
         if (stage < 0 && e.type === 'wall') return RTS.structures3d.wall(look, links);
         if (stage < 0 && e.type === 'gate') return RTS.structures3d.gate(look, e.w, e.h);
         return RTS.buildings3d.create(e.type, e.w, look);
@@ -120,7 +126,7 @@
     }
     var item = view.pool.get(e.id);
     if (!item || item.key !== key) {
-      if (item) view.scene.remove(item.group);
+      if (item) drop(item.group);
       item = { key: key, group: make() };
       if (dimmed) dim(item.group);
       view.scene.add(item.group);
@@ -161,10 +167,9 @@
     var key = e.kind + e.type + e.owner + ':' + tier + (e.kind === 'unit' && RTS.actors.isHurt(e) ? 'hurt' : '');
     if (!item || item.key !== key) {
       var before = item;
-      if (item) view.scene.remove(item.group);
+      if (item) drop(item.group);
       item = e.kind === 'unit' ? RTS.actors.unit(e, RTS.data.players[e.owner].color) : RTS.actors.creature(e);
       item.key = key;
-      item.id = e.id;
       item.x = e.x;
       item.y = e.y;
       item.still = 1;
@@ -186,6 +191,7 @@
       view.pool.set(e.id, item);
     }
     var dx = e.x - item.x, dz = e.y - item.y, moved = Math.hypot(dx, dz) > 0.001;
+    item.entity = e;
     item.x = e.x;
     item.y = e.y;
     // 模擬步與畫面更新不同步，偶爾一幀沒位移：短暫停頓仍算移動中
@@ -205,12 +211,9 @@
     return item;
   }
 
-  // 單位從世界消失：附近有死亡效果才播倒地（進駐主堡的單位直接移除）
-  function retire(world, item, dt) {
-    var died = item.die && !world.entities.has(item.id) && world.effects.some(function (fx) {
-      return fx.type === 'death' && Math.hypot(fx.x2 - item.x, fx.y2 - item.y) < 0.6;
-    });
-    if (!died) { view.scene.remove(item.group); return; }
+  // 單位從畫面消失：血量歸零才播倒地；進駐建築或走進迷霧的直接移除
+  function retire(item, dt) {
+    if (!item.die || item.entity.hp > 0) { drop(item.group); return; }
     item.left = CORPSE;
     item.die(dt);
     view.corpses.push(item);
@@ -276,7 +279,7 @@
     var age = RTS.research.age(app.world, app.human);
     var key = spot ? [app.placement, spot.dir, civ, age].join('|') : '';
     if (key !== view.ghostKey) {
-      if (view.ghost) view.scene.remove(view.ghost);
+      if (view.ghost) drop(view.ghost);
       view.ghost = null;
       view.ghostKey = key;
       if (spot) {
@@ -304,7 +307,11 @@
 
   function draw(app) {
     var world = app.world;
-    if (world !== view.world) reset(world);
+    if (world !== view.world) reset(world, app.cam);
+    else if (!view.terrain.fits(app.cam)) {
+      view.terrain.dispose();
+      view.terrain = RTS.terrain3d.create(view.scene, world.map, app.cam);
+    }
     var dt = Math.max(0, Math.min(0.25, world.time - view.time));
     view.time = world.time;
     // 結束過場時模擬已停，倒地動畫改用實際的畫面間隔
@@ -335,13 +342,13 @@
     view.pool.forEach(function (item, id) {
       if (alive.has(id)) return;
       view.pool.delete(id);
-      retire(world, item, dt);
+      retire(item, dt);
     });
     view.corpses = view.corpses.filter(function (item) {
       item.left -= fxDt;
       item.die(fxDt);
       if (item.left > 0) return true;
-      view.scene.remove(item.group);
+      drop(item.group);
       return false;
     });
 
@@ -357,16 +364,50 @@
     RTS.depth.setLift(api.active ? 0.35 : 0.15);
   }
 
+  // three.js 與約 15 MB 的素材：玩家要看 3D 時才插入 <script>，file:// 也能用
+  var SCRIPTS = ['js/vendor/three.min.js', 'js/vendor/GLTFLoader.js', 'js/vendor/SkeletonUtils.js',
+    'js/assets/buildings.js', 'js/assets/props.js', 'js/assets/char-knight.js', 'js/assets/char-barbarian.js',
+    'js/assets/char-mage.js', 'js/assets/char-rogue.js', 'js/assets/char-rogue-hooded.js', 'js/assets/animals.js'];
+  var booted = false;
+
+  // async=false：同時下載、依序執行
+  function inject(src) {
+    return new Promise(function (resolve, reject) {
+      var tag = document.createElement('script');
+      tag.src = src;
+      tag.async = false;
+      tag.onload = resolve;
+      tag.onerror = function () { reject(new Error('cannot load ' + src)); };
+      document.head.appendChild(tag);
+    });
+  }
+
+  function supported() {
+    var probe = document.createElement('canvas');
+    return !!(probe.getContext('webgl2') || probe.getContext('webgl'));
+  }
+
+  function boot() {
+    if (booted || !wanted || !element || api.failed) return;
+    booted = true;
+    Promise.all(SCRIPTS.map(inject)).then(function () {
+      var made = create(element);
+      if (!made) return fail();
+      return RTS.assets3d.load().then(function () {
+        if (RTS.assets3d.store.failed) return fail();
+        view = made;
+        apply();
+      });
+    }).catch(function (err) {
+      console.error('3D files failed to load, keeping the 2D view', err);
+      fail();
+    });
+  }
+
   function start(canvas) {
     element = canvas;
     apply();
-    var made = window.THREE && create(canvas);
-    if (!made) { fail(); return; }
-    RTS.assets3d.load().then(function () {
-      if (RTS.assets3d.store.failed) { fail(); return; }
-      view = made;
-      apply();
-    });
+    if (!supported()) fail();
   }
 
   // 起始畫面可能已經開著，失敗時要通知它更新選項
@@ -378,6 +419,7 @@
   function setWanted(value) {
     wanted = value;
     apply();
+    boot();
   }
 
   var api = {

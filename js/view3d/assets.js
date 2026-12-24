@@ -3,7 +3,7 @@
   'use strict';
   var RTS = globalThis.RTS || (globalThis.RTS = {});
 
-  var store = { ready: false, failed: false, models: {}, atlas: null, grayAtlas: null };
+  var store = { ready: false, failed: false, models: {}, atlas: null };
   var materials = {};
 
   function bytes(base64) {
@@ -55,7 +55,7 @@
     return t;
   }
 
-  // 色盤轉灰階並提亮：角色衣服用它乘上隊伍顏色
+  // 色盤轉灰階並提亮：角色衣服用它乘上隊伍顏色。逐像素計算，Safari 不支援 canvas 的 filter
   function grayscale(img) {
     var c = document.createElement('canvas');
     c.width = img.width;
@@ -64,7 +64,7 @@
     g.drawImage(img, 0, 0);
     var d = g.getImageData(0, 0, c.width, c.height);
     for (var i = 0; i < d.data.length; i += 4) {
-      var v = Math.min(255, 95 + (d.data[i] * 0.3 + d.data[i + 1] * 0.59 + d.data[i + 2] * 0.11) * 0.85);
+      var v = Math.min(255, (d.data[i] * 0.2126 + d.data[i + 1] * 0.7152 + d.data[i + 2] * 0.0722) * 1.55);
       d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
     }
     g.putImageData(d, 0, 0);
@@ -95,7 +95,6 @@
       return image(data.atlas);
     }).then(function (img) {
       store.atlas = atlasTexture(img);
-      store.grayAtlas = atlasTexture(grayscale(img));
       return Promise.all(Object.keys(data).filter(function (k) { return k !== 'atlas'; }).map(function (k) {
         return parse(loader, k, data[k]);
       }));
@@ -141,6 +140,6 @@
   }
 
   RTS.assets3d = {
-    store: store, load: load, prop: prop, size: size, flat: flat, atlas: atlas, material: material
+    store: store, load: load, prop: prop, size: size, flat: flat, atlas: atlas, material: material, grayscale: grayscale
   };
 })();

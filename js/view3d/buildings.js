@@ -161,11 +161,25 @@
     place(group, 'building_scaffolding', look, w * 0.9, 0.5 + look.stage * 0.4);
   }
 
-  // look：{ owner, civ, age, dir, stage（工地階段，完工為 -1）, variant（箭塔改建） }
+  // 城門是 1×4 的長條：工地逐格各畫一份，才看得出占哪幾格
+  function gateSite(group, look, w, h) {
+    var n = Math.max(w, h), alongX = w >= h;
+    for (var i = 0; i < n; i++) {
+      var part = new THREE.Group(), at = i - (n - 1) / 2;
+      construction(part, look, 1);
+      part.position.set(alongX ? at : 0, 0, alongX ? 0 : at);
+      group.add(part);
+    }
+  }
+
+  // look：{ owner, civ, age, dir, h（占地深度）, stage（工地階段，完工為 -1）, variant（箭塔改建） }
   function create(type, w, look) {
     look.tint = CIV_TINT[look.civ] || 0xffffff;
     var group = new THREE.Group(), body = new THREE.Group();
-    if (look.stage >= 0) {
+    var site = look.stage >= 0 && type === 'gate';
+    if (site) {
+      gateSite(body, look, w, look.h);
+    } else if (look.stage >= 0) {
       construction(body, look, w);
     } else if (type === 'townCenter') {
       townCenter(body, look, w);
@@ -185,7 +199,7 @@
       RTS.shapes.box(body, w * 0.8, 0.8, w * 0.8, hex(RTS.data.players[look.owner].color));
     }
     if (look.stage < 0 && type !== 'farm' && type !== 'pen' && type !== 'tower') civMark(body, look.civ, w);
-    body.rotation.y = (look.dir || 0) * Math.PI / 2;
+    body.rotation.y = site ? 0 : (look.dir || 0) * Math.PI / 2;     // 城門工地已照占地排好
     group.add(body);
     return group;
   }

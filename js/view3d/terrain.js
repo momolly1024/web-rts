@@ -4,7 +4,7 @@
   var RTS = globalThis.RTS || (globalThis.RTS = {});
 
   var PX = 10;             // 每格的貼圖像素
-  var MARGIN = 26;         // 地圖外鋪多少格景觀
+  var MIN_MARGIN = 26, MAX_MARGIN = 120;     // 地圖外鋪多少格景觀
   var GRASS = ['#7b9a4b', '#759447', '#80a04f'];
   var OUTER = ['#56693a', '#52653a', '#5a6e3d'];
   var WATER = '#4480ae', WATER_OUT = '#335d7e', SHORE = '#b9a974';
@@ -17,7 +17,7 @@
   }
 
   // 整張地面的底圖（不含迷霧）
-  function paintBase(map) {
+  function paintBase(map, MARGIN) {
     var W = map.width + MARGIN * 2, H = map.height + MARGIN * 2;
     var c = canvas(W * PX, H * PX), g = c.getContext('2d');
     function isWater(x, y) {
@@ -75,7 +75,7 @@
   }
 
   // 地圖外的樹、石頭與睡蓮；越遠越暗
-  function decorations(map) {
+  function decorations(map, MARGIN) {
     var group = new THREE.Group(), trees = [[], []], rocks = [], lilies = [];
     for (var y = -MARGIN; y < map.height + MARGIN; y++) {
       for (var x = -MARGIN; x < map.width + MARGIN; x++) {
@@ -99,8 +99,12 @@
     return group;
   }
 
-  function create(scene, map) {
-    var base = paintBase(map), shown = canvas(base.width, base.height), fog = canvas(map.width, map.height);
+  function marginFor(cam) {
+    return RTS.util.clamp(RTS.camera.reach(cam) + 2, MIN_MARGIN, MAX_MARGIN);
+  }
+
+  function create(scene, map, cam) {
+    var MARGIN = marginFor(cam), base = paintBase(map, MARGIN), shown = canvas(base.width, base.height), fog = canvas(map.width, map.height);
     var texture = new THREE.CanvasTexture(shown);
     texture.anisotropy = 4;
     var plane = new THREE.PlaneGeometry(map.width + MARGIN * 2, map.height + MARGIN * 2);
@@ -109,7 +113,7 @@
     ground.position.set(map.width / 2, 0, map.height / 2);
     ground.receiveShadow = true;
     scene.add(ground);
-    var decor = decorations(map);
+    var decor = decorations(map, MARGIN);
     scene.add(decor);
 
     var states = new Uint8Array(map.width * map.height).fill(255);
@@ -135,12 +139,16 @@
     function dispose() {
       scene.remove(ground);
       scene.remove(decor);
+      decor.children.forEach(function (m) { m.dispose(); });     // 只放掉 instance 緩衝，幾何與材質是共用的
       plane.dispose();
       ground.material.dispose();
       texture.dispose();
     }
 
-    return { update: update, dispose: dispose };
+    // 視窗放大後原本鋪的範圍可能不夠
+    function fits(next) { return marginFor(next) <= MARGIN; }
+
+    return { update: update, dispose: dispose, fits: fits };
   }
 
   RTS.terrain3d = { create: create };

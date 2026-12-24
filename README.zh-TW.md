@@ -11,7 +11,7 @@
 雙擊 `index.html`（`file://` 即可）。建議使用桌面版 Chrome 或 Edge，需要滑鼠與鍵盤。
 
 畫面預設是 3D；起始畫面可改選原本的 2D（會記住選擇；網址加 `?2d` 以 2D 開場，不支援 WebGL 時自動使用 2D）。
-3D 素材來源與授權見 [js/assets/CREDITS.md](js/assets/CREDITS.md)。
+3D 素材（約 15 MB）只在使用 3D 畫面時才載入。3D 素材來源與授權見 [js/assets/CREDITS.md](js/assets/CREDITS.md)。
 
 ## 玩法
 

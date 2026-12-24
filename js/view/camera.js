@@ -110,6 +110,14 @@
     };
   }
 
+  // 縮到最小時，畫面最遠的角落可能超出地圖幾格（鏡頭中心一定在地圖上）
+  function reach(cam) {
+    var levels = RTS.data.zoom.levels, f = focusPoint(cam);
+    var scale = cam.scale / levels[cam.level] * levels[0];
+    var dx = Math.max(f.x, cam.viewW - f.x), dy = Math.max(f.y, cam.viewH - f.y);
+    return Math.ceil((dy + dx / 2) / scale);
+  }
+
   // 3D 畫面用的正交鏡頭參數。世界 (x, y) 對到 3D 的 (x, 高度, y)；
   // 水平轉 45 度、俯角 30 度時，地面投影和上面的 project 逐像素一致，所以點選與框選不必另寫。
   function orthoView(cam) {
@@ -122,7 +130,7 @@
   }
 
   RTS.camera = {
-    orthoView: orthoView, project: project, unproject: unproject, create: create,
+    orthoView: orthoView, reach: reach, project: project, unproject: unproject, create: create,
     worldToScreen: worldToScreen, screenToWorld: screenToWorld, quad: quad, focusPoint: focusPoint,
     pan: pan, centerOn: centerOn, zoomAt: zoomAt, resize: resize, visibleTiles: visibleTiles, onScreen: onScreen
   };

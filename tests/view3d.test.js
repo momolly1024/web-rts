@@ -48,3 +48,27 @@ test('畫面模式：預設 3D，記住上次選擇，?2d 優先，存取失敗�
   assert.strictEqual(initial('?2d', stored('3d')), '2d');
   assert.strictEqual(initial('', () => { throw new Error('blocked'); }), '3d');
 });
+
+test('3D 檔案只在需要時載入，清單裡的檔案都存在', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(!/<script src="js\/(vendor|assets)\//.test(html), '2D 玩家不該下載 3D 素材');
+  const stage = fs.readFileSync(path.join(root, 'js/view3d/stage.js'), 'utf8');
+  const listed = stage.match(/'js\/(vendor|assets)\/[^']+'/g).map(s => s.slice(1, -1));
+  const onDisk = fs.readdirSync(path.join(root, 'js/assets')).filter(f => f.endsWith('.js')).map(f => 'js/assets/' + f);
+  for (const file of onDisk) assert.ok(listed.includes(file), file);
+  for (const file of listed) assert.ok(fs.existsSync(path.join(root, file)), file);
+});
+
+test('地圖外景觀範圍涵蓋縮到最小時的畫面角落', () => {
+  const cam = RTS.camera.create(64, 64);
+  RTS.camera.resize(cam, 1920, 1080);
+  RTS.camera.zoomAt(cam, -99, 0, 0);
+  const need = RTS.camera.reach(cam);
+  for (const [x, y] of [[0, 0], [64, 0], [0, 64], [64, 64]]) {
+    RTS.camera.centerOn(cam, x, y);
+    for (const [sx, sy] of [[0, 0], [1920, 0], [0, 1080], [1920, 1080]]) {
+      const w = RTS.camera.screenToWorld(cam, sx, sy);
+      assert.ok(Math.max(-w.x, w.x - 64, -w.y, w.y - 64) <= need + 1e-9, `${w.x},${w.y} > ${need}`);
+    }
+  }
+});

@@ -40,6 +40,12 @@
     return mesh(group, geo, color, x, y, z);
   }
 
+  // 一段圓弧管（弓身）
+  function arc(group, r, tube, angle, color) {
+    var geo = geometry('a' + [r, tube, angle], function () { return new THREE.TorusGeometry(r, tube, 5, 12, angle); });
+    return mesh(group, geo, color);
+  }
+
   // 貼地的圓環（選取圈、歸屬圈）
   function ring(group, radius, width, color, y) {
     var geo = geometry('r' + [radius, width], function () {
@@ -69,5 +75,5 @@
     return holder;
   }
 
-  RTS.shapes = { box: box, cylinder: cylinder, ball: ball, gem: gem, ring: ring, fit: fit, mesh: mesh };
+  RTS.shapes = { box: box, cylinder: cylinder, ball: ball, gem: gem, arc: arc, ring: ring, fit: fit, mesh: mesh };
 })();

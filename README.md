@@ -14,6 +14,7 @@ mouse and keyboard is recommended.
 
 The game renders in 3D by default; the start dialog switches to the original 2D view and
 remembers the choice (`?2d` starts in 2D; 2D is also used when WebGL is unavailable). Asset sources and licences: [js/assets/CREDITS.md](js/assets/CREDITS.md).
+The 3D files (about 15 MB) are only downloaded when the 3D view is used.
 
 ## How to play
 
