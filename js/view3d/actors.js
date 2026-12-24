@@ -8,7 +8,7 @@
 
   // 兵種外觀：base 角色模型、show 要顯示的配件、gear 自製武器、act 出手動作、size 體型
   var LOOKS = {
-    villager:    { base: 'Barbarian', show: ['1H_Axe'], act: '1H_Melee_Attack_Chop', size: 0.9 },
+    villager:    { base: 'Rogue', show: [], gear: 'axe', hat: true, act: '1H_Melee_Attack_Chop', size: 0.9 },
     swordsman:   { base: 'Knight', show: ['1H_Sword', 'Round_Shield', 'Knight_Helmet', 'Knight_Cape'], act: '1H_Melee_Attack_Chop' },
     spearman:    { base: 'Rogue', show: ['Rogue_Cape'], gear: 'spear', act: '1H_Melee_Attack_Stab' },
     archer:      { base: 'Rogue_Hooded', show: [], gear: 'bow', act: '1H_Ranged_Shoot' },
@@ -62,6 +62,9 @@
       var len = kind === 'spear' ? 3.0 : 2.0;
       S.cylinder(g, 0.055, 0.055, len, WOOD, 0, -len * 0.35, 0, 6);
       S.cylinder(g, 0, 0.13, 0.36, IRON, 0, len * 0.65, 0, 6);
+    } else if (kind === 'axe') {
+      S.cylinder(g, 0.06, 0.06, 1.1, WOOD, 0, -0.3, 0, 6);
+      S.box(g, 0.1, 0.34, 0.42, IRON, 0, 0.45, 0.18);
     } else {
       var r = kind === 'longbow' ? 1.05 : 0.75;
       var arc = new THREE.Mesh(new THREE.TorusGeometry(r, 0.06, 5, 12, Math.PI * 0.8), RTS.assets3d.flat(WOOD));
@@ -71,6 +74,16 @@
       var string = S.cylinder(g, 0.015, 0.015, r * 1.9, BONE, 0, -r * 0.95, -r * 0.24, 4);
       string.castShadow = false;
     }
+    return g;
+  }
+
+  // 村民的草帽：掛在頭部骨架上，跟著點頭和倒地
+  function strawHat() {
+    var S = RTS.shapes, g = new THREE.Group();
+    S.cylinder(g, 0.82, 0.88, 0.09, 0xd9b45a, 0, 0, 0, 14);
+    S.cylinder(g, 0.4, 0.52, 0.34, 0xe6c66e, 0, 0.08, 0, 14);
+    S.cylinder(g, 0.51, 0.53, 0.1, 0x8a5f36, 0, 0.09, 0, 14);
+    g.position.y = 0.86;
     return g;
   }
 
@@ -120,6 +133,10 @@
     if (look.gear) {
       var hand = /bow/.test(look.gear) ? hands.l : hands.r;
       if (hand) hand.add(gear(look.gear));
+    }
+    if (look.hat) {
+      var head = model.getObjectByName('head');
+      if (head) head.add(strawHat());
     }
     model.scale.setScalar(SCALE * (look.size || 1));
     return { model: model, look: look, anim: animator(model, asset.animations) };
