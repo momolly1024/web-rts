@@ -8,6 +8,7 @@
   var GRASS = ['#7b9a4b', '#759447', '#80a04f'];
   var OUTER = ['#56693a', '#52653a', '#5a6e3d'];
   var WATER = '#4480ae', WATER_OUT = '#335d7e', SHORE = '#b9a974';
+  var WATER_LEVEL = -0.16, BANK = 0x8a6f45;     // 水面比地面低這麼多，露出岸壁
 
   function canvas(w, h) {
     var c = document.createElement('canvas');
@@ -16,36 +17,35 @@
     return c;
   }
 
-  // 整張地面的底圖（不含迷霧）
+  function waterAt(map, x, y) {
+    if (x >= 0 && y >= 0 && x < map.width && y < map.height) return map.terrain[y * map.width + x] === RTS.map.TERRAIN.WATER;
+    var t = RTS.scenery.tileAt(x, y, map.width, map.height);
+    return !!t && t.water;
+  }
+
+  // 整張地面的底圖（不含迷霧）。水格留透明，底下是另一層較低的水面
   function paintBase(map, MARGIN) {
     var W = map.width + MARGIN * 2, H = map.height + MARGIN * 2;
     var c = canvas(W * PX, H * PX), g = c.getContext('2d');
-    function isWater(x, y) {
-      if (x >= 0 && y >= 0 && x < map.width && y < map.height) return map.terrain[y * map.width + x] === RTS.map.TERRAIN.WATER;
-      var t = RTS.scenery.tileAt(x, y, map.width, map.height);
-      return t.water;
-    }
     for (var y = -MARGIN; y < map.height + MARGIN; y++) {
       for (var x = -MARGIN; x < map.width + MARGIN; x++) {
+        if (waterAt(map, x, y)) continue;
         var inside = x >= 0 && y >= 0 && x < map.width && y < map.height;
         var hash = Math.abs((x * 73 + y * 151 + x * y * 7) % 17);
-        var px = (x + MARGIN) * PX, py = (y + MARGIN) * PX, water = isWater(x, y);
-        g.fillStyle = water ? (inside ? WATER : WATER_OUT) : (inside ? GRASS : OUTER)[hash % 3];
+        var px = (x + MARGIN) * PX, py = (y + MARGIN) * PX;
+        g.fillStyle = (inside ? GRASS : OUTER)[hash % 3];
         g.fillRect(px, py, PX, PX);
-        if (water) {
-          g.fillStyle = SHORE;
-          if (!isWater(x - 1, y)) g.fillRect(px, py, 2, PX);
-          if (!isWater(x + 1, y)) g.fillRect(px + PX - 2, py, 2, PX);
-          if (!isWater(x, y - 1)) g.fillRect(px, py, PX, 2);
-          if (!isWater(x, y + 1)) g.fillRect(px, py + PX - 2, PX, 2);
-        } else {
-          // 草葉斑點
-          for (var i = 0; i < 4; i++) {
-            var n = (hash * 31 + i * 47 + x * 13 + y * 29) & 1023;
-            g.fillStyle = i % 2 ? 'rgba(255,255,200,0.12)' : 'rgba(20,40,0,0.14)';
-            g.fillRect(px + n % (PX - 1), py + (n >> 4) % (PX - 2), 1, 2);
-          }
+        // 草葉斑點
+        for (var i = 0; i < 4; i++) {
+          var n = (hash * 31 + i * 47 + x * 13 + y * 29) & 1023;
+          g.fillStyle = i % 2 ? 'rgba(255,255,200,0.12)' : 'rgba(20,40,0,0.14)';
+          g.fillRect(px + n % (PX - 1), py + (n >> 4) % (PX - 2), 1, 2);
         }
+        g.fillStyle = SHORE;        // 臨水的地面鋪一圈沙岸
+        if (waterAt(map, x - 1, y)) g.fillRect(px, py, 2, PX);
+        if (waterAt(map, x + 1, y)) g.fillRect(px + PX - 2, py, 2, PX);
+        if (waterAt(map, x, y - 1)) g.fillRect(px, py, PX, 2);
+        if (waterAt(map, x, y + 1)) g.fillRect(px, py + PX - 2, PX, 2);
       }
     }
     g.strokeStyle = '#1c1a17';
@@ -55,6 +55,43 @@
     g.lineWidth = 1.5;
     g.strokeRect(MARGIN * PX - 2, MARGIN * PX - 2, map.width * PX + 4, map.height * PX + 4);
     return c;
+  }
+
+  // 水面貼圖：地圖內外深淺不同，加幾道波光
+  function paintWater(map, MARGIN) {
+    var W = map.width + MARGIN * 2, H = map.height + MARGIN * 2;
+    var c = canvas(W * PX, H * PX), g = c.getContext('2d');
+    g.fillStyle = WATER_OUT;
+    g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = WATER;
+    g.fillRect(MARGIN * PX, MARGIN * PX, map.width * PX, map.height * PX);
+    g.fillStyle = 'rgba(220,242,255,0.28)';
+    for (var i = 0; i < W * H; i += 3) {
+      var n = (i * 7919) % 9973;
+      g.fillRect((i % W) * PX + n % 5, ((i / W) | 0) * PX + n % 9, 4 + n % 3, 1);
+    }
+    return c;
+  }
+
+  // 岸壁：每個臨水的陸地邊立一片從地面到水面的牆
+  function banks(map, MARGIN) {
+    var points = [];
+    function wall(ax, az, bx, bz) {
+      points.push(ax, 0, az, bx, 0, bz, bx, WATER_LEVEL, bz, ax, 0, az, bx, WATER_LEVEL, bz, ax, WATER_LEVEL, az);
+    }
+    for (var y = -MARGIN; y < map.height + MARGIN; y++) {
+      for (var x = -MARGIN; x < map.width + MARGIN; x++) {
+        if (waterAt(map, x, y)) continue;
+        if (waterAt(map, x - 1, y)) wall(x, y, x, y + 1);
+        if (waterAt(map, x + 1, y)) wall(x + 1, y + 1, x + 1, y);
+        if (waterAt(map, x, y - 1)) wall(x + 1, y, x, y);
+        if (waterAt(map, x, y + 1)) wall(x, y + 1, x + 1, y + 1);
+      }
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+    geo.computeVertexNormals();
+    return new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: BANK, side: THREE.DoubleSide }));
   }
 
   function instanced(name, spots, height) {
@@ -95,7 +132,9 @@
     group.add(instanced('tree_single_A', trees[0], 1.15));
     group.add(instanced('tree_single_B', trees[1], 1.15));
     group.add(instanced('rock_single_A', rocks, 0.4));
-    group.add(instanced('waterlily_A', lilies, 0.08));
+    var pads = instanced('waterlily_A', lilies, 0.08);
+    pads.position.y = WATER_LEVEL;
+    group.add(pads);
     return group;
   }
 
@@ -109,10 +148,16 @@
     texture.anisotropy = 4;
     var plane = new THREE.PlaneGeometry(map.width + MARGIN * 2, map.height + MARGIN * 2);
     plane.rotateX(-Math.PI / 2);
-    var ground = new THREE.Mesh(plane, new THREE.MeshLambertMaterial({ map: texture }));
+    var ground = new THREE.Mesh(plane, new THREE.MeshLambertMaterial({ map: texture, alphaTest: 0.5 }));
     ground.position.set(map.width / 2, 0, map.height / 2);
     ground.receiveShadow = true;
     scene.add(ground);
+    var waterTexture = new THREE.CanvasTexture(paintWater(map, MARGIN));
+    var water = new THREE.Mesh(plane, new THREE.MeshLambertMaterial({ map: waterTexture }));
+    water.position.set(map.width / 2, WATER_LEVEL, map.height / 2);
+    water.receiveShadow = true;
+    var shore = banks(map, MARGIN);
+    scene.add(water, shore);
     var fogTexture = new THREE.CanvasTexture(fog);
     var cover = new THREE.PlaneGeometry(map.width, map.height);
     cover.rotateX(-Math.PI / 2);
@@ -126,6 +171,7 @@
     var fogData = fog.getContext('2d').createImageData(map.width, map.height);
 
     function update(world, human) {
+      water.position.y = WATER_LEVEL + Math.sin(world.time * 1.6) * 0.012;     // 水面輕輕起伏
       var changed = false;
       for (var i = 0; i < states.length; i++) {
         var s = RTS.fog.tile(world, human, i % map.width, (i / map.width) | 0);
@@ -140,7 +186,11 @@
     }
 
     function dispose() {
-      scene.remove(ground);
+      scene.remove(ground, water, shore);
+      water.material.dispose();
+      waterTexture.dispose();
+      shore.geometry.dispose();
+      shore.material.dispose();
       scene.remove(decor);
       scene.remove(veil);
       cover.dispose();
@@ -158,5 +208,5 @@
     return { update: update, dispose: dispose, fits: fits };
   }
 
-  RTS.terrain3d = { create: create };
+  RTS.terrain3d = { create: create, WATER_LEVEL: WATER_LEVEL };
 })();

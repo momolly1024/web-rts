@@ -30,7 +30,7 @@
     var camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, DISTANCE * 3);
     return {
       renderer: renderer, scene: scene, camera: camera, sun: sun,
-      pool: new Map(), corpses: [], marks: new Map(), catches: new Map(), wreck: null, world: null, terrain: null,
+      pool: new Map(), corpses: [], marks: new Map(), live: new Map(), wreck: null, world: null, terrain: null,
       time: 0, clock: 0, ghost: null, ghostKey: '', size: ''
     };
   }

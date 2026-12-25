@@ -193,7 +193,7 @@
     world.effects.forEach(function (fx) {
       if (RTS.fog.tile(world, human, Math.floor(fx.x2), Math.floor(fx.y2)) !== RTS.fog.VISIBLE) return;
       if (fx.type === 'catch') { RTS.fishingView.catchEffect(ctx, cam, fx, !!(RTS.view3d && RTS.view3d.active)); return; }
-      if (fx.type === 'boom') { RTS.siegeView.impact(ctx, cam, fx); return; }
+      if (fx.type === 'boom') { if (!(RTS.view3d && RTS.view3d.active)) RTS.siegeView.impact(ctx, cam, fx); return; }
       if (fx.type === 'launch') return;          // 只出聲，投臂動作畫在投石器上
       var t = fx.age / fx.life;
       var a = RTS.camera.worldToScreen(cam, fx.x1, fx.y1);
@@ -312,7 +312,7 @@
 
     var parts = [];
     visible.forEach(function (e) { parts.push.apply(parts, RTS.depth.slices(e)); });
-    if (solid) visible.forEach(function (e) { if (e.kind === 'unit') RTS.fishingView.rod(ctx, cam, e, world.time); });
+    if (solid) visible.forEach(function (e) { if (e.kind === 'unit') RTS.fishingView.bite(ctx, cam, e, world.time); });
     else RTS.depth.sort(parts).forEach(function (e) {
       if (e.ghost) ctx.globalAlpha = 0.55;      // 記憶中的舊樣貌畫淡一些
       drawEntity(ctx, cam, e, world);
@@ -329,7 +329,7 @@
       if (b && b.owner === app.human && b.rally) rallyFlag(ctx, cam, b, RTS.data.players[b.owner].color);
     });
     drawEffects(ctx, cam, world, app.human);
-    RTS.siegeView.drawShots(ctx, cam, world, app.human);
+    if (!solid) RTS.siegeView.drawShots(ctx, cam, world, app.human);
     if (app.placement) drawPlacement(ctx, app);
 
     var d = app.drag;

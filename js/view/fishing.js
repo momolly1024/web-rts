@@ -40,25 +40,33 @@
     ctx.fillText(text, x, y);
   }
 
+  // 快上鉤時村民頭上的驚嘆號。3D 畫面的釣竿、釣線與浮標由 view3d/effects.js 畫，這裡只需要它
+  function bite(ctx, cam, u, time) {
+    if (!isCasting(u) || !(u.order.timer > 0 && u.order.timer <= RTS.data.fishing.bite)) return;
+    var s = cam.scale, p = RTS.camera.worldToScreen(cam, u.x, u.y);
+    ctx.save();
+    label(ctx, '!', p.x, p.y - s * (1.05 + Math.abs(Math.sin(time * 9)) * 0.15), s * 0.55, '#ffd84a');
+    ctx.restore();
+  }
+
   // 拋竿中的村民：快上鉤時浮標亂跳、竿子彎下去、頭上冒驚嘆號
   function rod(ctx, cam, u, time) {
     if (!isCasting(u)) return;
     var o = u.order, s = cam.scale;
-    var bite = o.timer > 0 && o.timer <= RTS.data.fishing.bite;
+    var biting = o.timer > 0 && o.timer <= RTS.data.fishing.bite;
     var p = RTS.camera.worldToScreen(cam, u.x, u.y);
     // 浮標落在水格中靠岸的位置
     var water = RTS.camera.worldToScreen(cam, o.wx + 0.5 + (u.x - o.wx - 0.5) * 0.2,
       o.wy + 0.5 + (u.y - o.wy - 0.5) * 0.2);
-    var phase = time * (bite ? 22 : 2.5) + u.id;
-    var bob = { x: water.x, y: water.y + Math.sin(phase) * s * (bite ? 0.09 : 0.025) };
-    var solid = RTS.view3d && RTS.view3d.active;       // 3D 村民比 2D 小人高
-    var hand = { x: p.x + u.facing * s * 0.13, y: p.y - s * (solid ? 0.45 : 0.04) };
-    var tip = { x: hand.x + u.facing * s * 0.5, y: hand.y - s * (bite ? 0.34 : 0.62) };
+    var phase = time * (biting ? 22 : 2.5) + u.id;
+    var bob = { x: water.x, y: water.y + Math.sin(phase) * s * (biting ? 0.09 : 0.025) };
+    var hand = { x: p.x + u.facing * s * 0.13, y: p.y - s * 0.04 };
+    var tip = { x: hand.x + u.facing * s * 0.5, y: hand.y - s * (biting ? 0.34 : 0.62) };
     ctx.save();
     ctx.lineCap = 'round';
     line(ctx, hand, tip, '#6b4a2b', Math.max(1.5, s * 0.06));
-    line(ctx, tip, bob, 'rgba(240,240,230,0.9)', 1, bite ? 0 : s * 0.22);
-    var ring = (time * (bite ? 2.4 : 0.6) + u.id * 0.37) % 1;
+    line(ctx, tip, bob, 'rgba(240,240,230,0.9)', 1, biting ? 0 : s * 0.22);
+    var ring = (time * (biting ? 2.4 : 0.6) + u.id * 0.37) % 1;
     ctx.lineWidth = 1.2;
     ctx.strokeStyle = 'rgba(225,244,255,' + (0.8 * (1 - ring)) + ')';
     ellipse(ctx, water.x, water.y + s * 0.04, s * (0.08 + ring * 0.3), s * (0.04 + ring * 0.15));
@@ -69,8 +77,8 @@
     ctx.fillStyle = '#f4f1e6';
     ellipse(ctx, bob.x, bob.y - s * 0.05, s * 0.045, s * 0.035);
     ctx.fill();
-    if (bite) label(ctx, '!', p.x, p.y - s * (1.05 + Math.abs(Math.sin(time * 9)) * 0.15), s * 0.55, '#ffd84a');
     ctx.restore();
+    bite(ctx, cam, u, time);
   }
 
   function fishShape(ctx, size, color, flap) {
@@ -149,5 +157,5 @@
     ctx.restore();
   }
 
-  RTS.fishingView = { FISH: FISH, isCasting: isCasting, rod: rod, catchEffect: catchEffect };
+  RTS.fishingView = { FISH: FISH, isCasting: isCasting, rod: rod, bite: bite, catchEffect: catchEffect };
 })();
