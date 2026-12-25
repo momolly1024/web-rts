@@ -44,3 +44,10 @@ test('背景音樂：開關獨立記住；沒有音訊功能時不出錯', () =>
   music.frame({ world: arena(10), human: 0 });
   assert.ok(!(RTS.sound.STORAGE_KEY === RTS.music.STORAGE_KEY));
 });
+
+test('背景音樂：主堡倒下後維持戰鬥曲，不切回和平曲', () => {
+  const mood = RTS.music.moodFor;
+  assert.strictEqual(mood({ over: true, lastRuin: {} }, 100, 0), 'battle');
+  assert.strictEqual(mood({ over: false }, 100, 0), 'calm');
+  assert.strictEqual(mood({ over: false }, 100, 105), 'battle');
+});

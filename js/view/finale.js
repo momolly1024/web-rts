@@ -101,10 +101,10 @@
     }
   }
 
-  // 塵浪、落石與飛散碎片：畫在整個場景之上
+  // 塵浪、落石與飛散碎片：畫在整個場景之上。3D 畫面改由 view3d/effects.js 做立體版
   function draw(ctx, app) {
     var f = app.finale;
-    if (!f) return;
+    if (!f || (RTS.view3d && RTS.view3d.active)) return;
     var cam = app.cam, size = f.ruin.w;
     var base = RTS.camera.worldToScreen(cam, f.center.x, f.center.y);
 

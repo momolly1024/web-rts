@@ -72,3 +72,17 @@ test('地圖外景觀範圍涵蓋縮到最小時的畫面角落', () => {
     }
   }
 });
+
+test('3D 主堡倒塌：落石不鑽進地面，最後停成瓦礫堆', () => {
+  require('../js/view3d/effects.js');
+  const chunk = RTS.effects3d.chunk;
+  for (let i = 0; i < 36; i++) {
+    assert.strictEqual(chunk(i, 0, 4), null);
+    for (let t = 0.4; t < 6; t += 0.05) {
+      const at = chunk(i, t, 4);
+      if (at) assert.ok(at.y >= 0, `${i} ${t} ${at.y}`);
+    }
+    assert.deepStrictEqual(chunk(i, 6, 4), chunk(i, 9, 4));
+    assert.strictEqual(chunk(i, 6, 4).y, 0);
+  }
+});

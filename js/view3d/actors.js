@@ -66,12 +66,20 @@
     return g;
   }
 
-  // 村民的草帽：掛在頭部骨架上，跟著點頭和倒地
-  function strawHat() {
-    var S = RTS.shapes, g = new THREE.Group();
-    S.cylinder(g, 0.82, 0.88, 0.09, 0xd9b45a, 0, 0, 0, 14);
-    S.cylinder(g, 0.4, 0.52, 0.34, 0xe6c66e, 0, 0.08, 0, 14);
-    S.cylinder(g, 0.51, 0.53, 0.1, 0x8a5f36, 0, 0.09, 0, 14);
+  // 村民的草帽整頂依民族換色：[帽簷, 帽身, 帽帶]
+  var HATS = {
+    greenwood: [0x4f8a42, 0x63a352, 0x2f5a2a],
+    ironrock: [0x66788f, 0x7d90a8, 0x3f4d61],
+    goldplain: [0xa4532f, 0xbd6a40, 0x6e321c]
+  };
+  var STRAW = [0xd9b45a, 0xe6c66e, 0x8a5f36];
+
+  // 掛在頭部骨架上，跟著點頭和倒地
+  function strawHat(civ) {
+    var S = RTS.shapes, g = new THREE.Group(), tone = HATS[civ] || STRAW;
+    S.cylinder(g, 0.82, 0.88, 0.09, tone[0], 0, 0, 0, 14);
+    S.cylinder(g, 0.4, 0.52, 0.34, tone[1], 0, 0.08, 0, 14);
+    S.cylinder(g, 0.51, 0.53, 0.1, tone[2], 0, 0.09, 0, 14);
     g.position.y = 0.86;
     return g;
   }
@@ -118,7 +126,7 @@
     };
   }
 
-  function character(name, teamColor) {
+  function character(name, teamColor, civ) {
     var look = LOOKS[name], asset = RTS.assets3d.store.models[look.base];
     var model = THREE.SkeletonUtils.clone(asset.scene);
     var color = look.cloth || teamColor;
@@ -145,14 +153,14 @@
     }
     if (look.hat) {
       var head = model.getObjectByName('head');
-      if (head) head.add(strawHat());
+      if (head) head.add(strawHat(civ));
     }
     model.scale.setScalar(SCALE * (look.size || 1));
     return { model: model, look: look, anim: animator(model, asset.animations) };
   }
 
   // 動物模型縮到指定高度；回傳 { model, anim }
-  var HEIGHT = { sheep: 0.55, lamb: 0.36, deer: 0.85, boar: 0.5, horse: 0.85 };
+  var HEIGHT = { sheep: 0.55, lamb: 0.36, deer: 0.85, horse: 0.85 };
 
   function beast(type, height) {
     var name = type === 'lamb' ? 'sheep' : type;
@@ -164,8 +172,8 @@
       if (!o.isMesh) return;
       o.castShadow = true;
       o.frustumCulled = false;
-      // 小黑羊整隻染黑，野豬染深棕
-      var tint = type === 'lamb' ? 0x55505a : type === 'boar' ? 0x8a5c48 : 0;
+      // 小黑羊整隻染黑
+      var tint = type === 'lamb' ? 0x55505a : 0;
       var boost = type === 'sheep' ? 1.55 : 1;      // 綿羊要看起來是白羊（歸屬以白／黑羊區分）
       var list = Array.isArray(o.material) ? o.material : [o.material];
       var next = list.map(function (m) {
@@ -194,7 +202,7 @@
   function isHurt(u) { return u.type === 'villager' && u.hp < u.maxHp; }
 
   // 一個單位：group（位置與朝向）＋ step(u, state, dt)
-  function unit(u, teamColor) {
+  function unit(u, teamColor, civ) {
     var color = parseInt(teamColor.slice(1), 16);
     var group = new THREE.Group();
     if (u.type === 'ram' || u.type === 'catapult') {
@@ -202,7 +210,7 @@
       group.add(engine);
       return { group: group, step: function (e) { engine.userData.update(e); } };
     }
-    var rider = character(isHurt(u) ? 'hurtVillager' : u.type, color), mount = null, saddle = null, pack = null;
+    var rider = character(isHurt(u) ? 'hurtVillager' : u.type, color, civ), mount = null, saddle = null, pack = null;
     if (u.type === 'villager') {
       pack = load();
       pack.show(null);
@@ -245,8 +253,61 @@
     };
   }
 
+  // 野豬用幾何圖形拼：前高後低的駝背身體、背脊鬃毛、長鼻與上翹獠牙，和其他圓潤的家畜明顯不同
+  function boar() {
+    var S = RTS.shapes, g = new THREE.Group(), body = new THREE.Group(), legs = [];
+    var HIDE = 0x5a3d2e, DARK = 0x33231b, SNOUT = 0xb07a68, IVORY = 0xf4ecd8, EYE = 0x14100e;
+    S.ball(body, 0.24, HIDE, 0, 0.37, 0.08).scale.set(1, 1.05, 1.1);      // 肩背
+    S.ball(body, 0.19, HIDE, 0, 0.31, -0.18).scale.set(1, 0.95, 1.15);    // 後臀
+    var head = S.ball(body, 0.16, HIDE, 0, 0.31, 0.34);
+    head.scale.set(0.95, 0.9, 1.15);
+    var nose = S.cylinder(body, 0.065, 0.095, 0.18, HIDE, 0, 0, 0, 7);
+    nose.rotation.x = Math.PI / 2;
+    nose.position.set(0, 0.27, 0.51);
+    var tip = S.cylinder(body, 0.07, 0.07, 0.04, SNOUT, 0, 0, 0, 7);
+    tip.rotation.x = Math.PI / 2;
+    tip.position.set(0, 0.27, 0.61);
+    [-1, 1].forEach(function (side) {
+      var tusk = S.cylinder(body, 0, 0.028, 0.15, IVORY, 0, 0, 0, 5);
+      tusk.position.set(side * 0.1, 0.29, 0.52);
+      tusk.rotation.set(0.25, 0, -side * 0.55);
+      var ear = S.cylinder(body, 0, 0.055, 0.13, DARK, 0, 0, 0, 4);
+      ear.position.set(side * 0.11, 0.47, 0.31);
+      ear.rotation.z = -side * 0.5;
+      S.ball(body, 0.024, EYE, side * 0.12, 0.36, 0.43);
+    });
+    for (var i = 0; i < 7; i++) {
+      var z = 0.27 - i * 0.085;
+      var bristle = S.cylinder(body, 0, 0.04, 0.16 - i * 0.012, DARK, 0, 0, 0, 4);
+      bristle.position.set(0, 0.64 - i * 0.026, z);
+      bristle.rotation.x = -0.5;
+    }
+    var tail = S.cylinder(body, 0.012, 0.02, 0.16, DARK, 0, 0, 0, 4);
+    tail.position.set(0, 0.36, -0.42);
+    tail.rotation.x = -0.9;
+    g.add(body);
+    [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (d) {
+      var hip = new THREE.Group();
+      hip.position.set(d[0] * 0.13, 0.22, d[1] * 0.17);
+      S.cylinder(hip, 0.055, 0.035, 0.22, DARK, 0, -0.22, 0, 6);
+      g.add(hip);
+      legs.push({ hip: hip, phase: d[0] * d[1] });     // 對角的腿同步
+    });
+    var time = 0;
+    return {
+      group: g,
+      step: function (a, state, dt) {
+        time += dt;
+        var walking = state === 'move';
+        legs.forEach(function (l) { l.hip.rotation.x = walking ? Math.sin(time * 12) * 0.6 * l.phase : 0; });
+        body.position.y = walking ? Math.abs(Math.sin(time * 12)) * 0.025 : Math.sin(time * 2) * 0.006;
+      }
+    };
+  }
+
   // 一隻野生或圈養的動物
   function creature(e) {
+    if (e.type === 'boar') return boar();
     var group = new THREE.Group(), b = beast(e.type, HEIGHT[e.type]);
     group.add(b.model);
     return {

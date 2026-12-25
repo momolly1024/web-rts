@@ -128,25 +128,26 @@
     }
   }
 
-  // 收穫：東西從水裡翻滾飛向村民、濺起水花，接著浮出文字
-  function catchEffect(ctx, cam, fx) {
+  // 收穫：東西從水裡翻滾飛向村民、濺起水花，接著浮出文字。
+  // solid（3D 畫面）時魚與水花由 view3d/effects.js 畫，這裡只浮文字
+  function catchEffect(ctx, cam, fx, solid) {
     var s = cam.scale, t = fx.age / fx.life;
     var a = RTS.camera.worldToScreen(cam, fx.x1, fx.y1);
     var b = RTS.camera.worldToScreen(cam, fx.x2, fx.y2);
     var fly = Math.min(1, t / 0.55);
     ctx.save();
-    if (t < 0.35) splash(ctx, a, s, t / 0.35);
-    if (fly < 1) {
+    if (!solid && t < 0.35) splash(ctx, a, s, t / 0.35);
+    if (fly < 1 && !solid) {
       var lift = Math.sin(fly * Math.PI) * s * 1.3;
       ctx.translate(a.x + (b.x - a.x) * fly, a.y + (b.y - s * 0.4 - a.y) * fly - lift);
       ctx.rotate(fly * Math.PI * (fx.fish === 'boot' ? 4 : 2) * (b.x > a.x ? 1 : -1));
       if (fx.fish === 'boot') bootShape(ctx, s * 0.22);
       else fishShape(ctx, s * FISH[fx.fish].size, FISH[fx.fish].body, Math.sin(fx.age * 30) * 0.3);
-    } else {
+    } else if (fly >= 1) {
       caption(ctx, fx, b, s, (t - 0.55) / 0.45);
     }
     ctx.restore();
   }
 
-  RTS.fishingView = { isCasting: isCasting, rod: rod, catchEffect: catchEffect };
+  RTS.fishingView = { FISH: FISH, isCasting: isCasting, rod: rod, catchEffect: catchEffect };
 })();

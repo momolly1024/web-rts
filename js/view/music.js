@@ -77,6 +77,12 @@
     return found;
   }
 
+  // 主堡倒下後（過場與結算畫面）維持戰鬥曲；換新局才回和平曲
+  function moodFor(world, now, battleUntil) {
+    if (world.over) return world.lastRuin ? 'battle' : 'calm';
+    return now < battleUntil ? 'battle' : 'calm';
+  }
+
   // env.storage：回傳 localStorage 的函式；env.AudioContext：瀏覽器的建構子（沒有就靜音）
   function create(env) {
     var on = true, audio = null, master = null;
@@ -150,7 +156,7 @@
       var now = audio.currentTime;
       if (app.world !== world) { world = app.world; mood = 'calm'; step = 0; battleUntil = 0; }
       if (!app.world.over && !app.paused && fighting(app)) battleUntil = now + HOLD;
-      var want = !app.world.over && now < battleUntil ? 'battle' : 'calm';
+      var want = moodFor(app.world, now, battleUntil);
       if (want !== mood) { mood = want; step = 0; }
       if (next < now) next = now + 0.05;        // 剛開啟或分頁切回來：不補播落後的音
       while (next < now + AHEAD) {
@@ -174,5 +180,5 @@
     };
   }
 
-  RTS.music = { create: create, notes: notes, fighting: fighting, TUNES: TUNES, STORAGE_KEY: STORAGE_KEY };
+  RTS.music = { create: create, notes: notes, fighting: fighting, moodFor: moodFor, TUNES: TUNES, STORAGE_KEY: STORAGE_KEY };
 })();

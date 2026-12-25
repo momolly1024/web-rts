@@ -507,6 +507,7 @@ js/view/                Rendering and input
 js/view3d/              3D scene on the lower canvas; js/view/ still draws the overlay
   loader.js             Loads three.js and the assets only when 3D is used
   marks.js              Selection and livestock-owner rings
+  effects.js            Flying catches, splashes and the collapsing town center
   assets.js             Parses packed models, shared materials
   shapes.js             Geometry helpers
   buildings.js          Buildings (age, people, facing, construction site)

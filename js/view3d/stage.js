@@ -30,7 +30,7 @@
     var camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, DISTANCE * 3);
     return {
       renderer: renderer, scene: scene, camera: camera, sun: sun,
-      pool: new Map(), corpses: [], marks: new Map(), world: null, terrain: null,
+      pool: new Map(), corpses: [], marks: new Map(), catches: new Map(), wreck: null, world: null, terrain: null,
       time: 0, clock: 0, ghost: null, ghostKey: '', size: ''
     };
   }
@@ -76,6 +76,7 @@
     view.corpses.forEach(function (item) { drop(item.group); });
     view.marks.forEach(function (m) { view.scene.remove(m); });
     view.pool.clear();
+    RTS.effects3d.reset(view);
     view.marks.clear();
     view.corpses = [];
     if (view.terrain) view.terrain.dispose();
@@ -134,12 +135,14 @@
     }
     var cx = e.x + e.w / 2, cz = e.y + e.h / 2;
     item.group.position.set(cx, 0, cz);
-    item.group.scale.set(1, 1, 1);
+    item.group.rotation.set(0, 0, 0);
     if (e.collapse !== undefined) {
+      // 整座歪斜著沉進地面（不壓扁，壓扁看起來會像一張紙片）
       var p = e.collapse;
-      item.group.position.x += Math.sin(p * 70) * 0.06 * (1 - p);
-      item.group.position.y = -0.4 * p;
-      item.group.scale.y = 1 - 0.9 * p;
+      if (item.height === undefined) item.height = new THREE.Box3().setFromObject(item.group).max.y;
+      item.group.position.x += Math.sin(p * 70) * 0.08 * (1 - p);
+      item.group.position.y = -item.height * 0.92 * p;
+      item.group.rotation.set(-0.12 * p, 0, 0.26 * p);
     }
     var crops = item.group.userData.crops;
     if (crops && e.amount !== undefined) {
@@ -164,11 +167,13 @@
   function actor(world, e, dt) {
     var item = view.pool.get(e.id);
     var tier = e.kind === 'unit' ? RTS.research.tier(world, e.owner, e.type) : 0;
-    var key = e.kind + e.type + e.owner + ':' + tier + (e.kind === 'unit' && RTS.actors.isHurt(e) ? 'hurt' : '');
+    // 開局畫面換民族時世界不重建，民族要算進 key（村民帽子顏色）
+    var civ = e.kind === 'unit' ? world.players[e.owner].civ : '';
+    var key = e.kind + e.type + e.owner + civ + ':' + tier + (e.kind === 'unit' && RTS.actors.isHurt(e) ? 'hurt' : '');
     if (!item || item.key !== key) {
       var before = item;
       if (item) drop(item.group);
-      item = e.kind === 'unit' ? RTS.actors.unit(e, RTS.data.players[e.owner].color) : RTS.actors.creature(e);
+      item = e.kind === 'unit' ? RTS.actors.unit(e, RTS.data.players[e.owner].color, civ) : RTS.actors.creature(e);
       item.key = key;
       item.x = e.x;
       item.y = e.y;
@@ -301,6 +306,7 @@
     });
 
     RTS.marks3d.update(view, app, known);
+    RTS.effects3d.update(view, app);
     placement(app);
     view.renderer.render(view.scene, view.camera);
   }

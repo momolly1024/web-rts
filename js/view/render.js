@@ -192,7 +192,7 @@
   function drawEffects(ctx, cam, world, human) {
     world.effects.forEach(function (fx) {
       if (RTS.fog.tile(world, human, Math.floor(fx.x2), Math.floor(fx.y2)) !== RTS.fog.VISIBLE) return;
-      if (fx.type === 'catch') { RTS.fishingView.catchEffect(ctx, cam, fx); return; }
+      if (fx.type === 'catch') { RTS.fishingView.catchEffect(ctx, cam, fx, !!(RTS.view3d && RTS.view3d.active)); return; }
       if (fx.type === 'boom') { RTS.siegeView.impact(ctx, cam, fx); return; }
       if (fx.type === 'launch') return;          // 只出聲，投臂動作畫在投石器上
       var t = fx.age / fx.life;
