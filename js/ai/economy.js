@@ -186,7 +186,7 @@
     });
 
     var housePending = ctx.buildings.some(function (b) { return b.type === 'house' && !b.complete; });
-    var needHouse = pop.cap - pop.used - pop.queued <= 2 && !housePending;
+    var needHouse = pop.cap - pop.used - pop.queued <= 2 && pop.cap < pop.limit && !housePending;
     if (needHouse) startBuilding(ctx, 'house');
 
     var barracks = countType(ctx.buildings, 'barracks');

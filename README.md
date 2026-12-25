@@ -33,7 +33,7 @@ The 3D files (about 15 MB) are only downloaded when the 3D view is used.
 | Building | Cost | Purpose |
 |------|------|------|
 | Town Center | 300 wood, 100 gold | Trains villagers, receives every resource, researches Handcarts, +5 population |
-| House | 50 wood | +5 population (no overall limit) |
+| House | 50 wood | +5 population, up to the limit of your age: 30 Dark, 40 Feudal, 50 Castle |
 | Barracks | 150 wood | Trains swordsmen, archers and spearmen (Feudal) |
 | Archery Range (Feudal) | 150 wood | Trains skirmishers and longbowmen; researches the longbowman upgrade |
 | Stable (Feudal) | 150 wood | Trains cavalry |

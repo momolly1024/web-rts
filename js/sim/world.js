@@ -176,7 +176,9 @@
         e.queue.forEach(function (q) { if (q.type) queued += RTS.data.units[q.type].pop; });     // 研究與改建不佔人口
       }
     });
-    return { used: used, queued: queued, cap: cap };
+    // cap 是目前可用的人口：房屋與主堡的總和，但不超過本時代的總上限 limit
+    var limit = RTS.data.POP_LIMIT[RTS.research.age(world, pid)];
+    return { used: used, queued: queued, cap: Math.min(cap, limit), limit: limit };
   }
 
   RTS.world = {

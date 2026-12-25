@@ -8,6 +8,7 @@
     TICK: 0.05,            // 固定時間步長（秒）
     MAP_SIZE: 64,
     QUEUE_MAX: 5,
+    POP_LIMIT: [30, 40, 50],     // 總人口上限，依時代（黑暗、封建、城堡）
     START_VILLAGERS: 4,
     START_RESOURCES: { food: 200, wood: 200, gold: 100, stone: 0 },
 
@@ -326,7 +327,6 @@
       'lumberCamp', 'miningCamp', 'mill', 'farm', 'market', 'pen', 'archeryRange', 'stable',
       'tower', 'wall', 'gate', 'temple', 'siegeWorkshop'],
 
-    // 人口沒有上限，房屋蓋多少就加多少
     // 成就：「贏過了幾 % 的玩家」用的對照表 [數量, 百分比]。沒有真實玩家資料，這是估計值，可自行調整
     achievements: {
       // 其他成就的門檻：blitz、pacifist 為秒數，hoarder 為結束時四種資源總和，其餘為次數

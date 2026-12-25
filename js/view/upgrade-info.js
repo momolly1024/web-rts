@@ -125,6 +125,7 @@
     if (buildings.length) lines.push(t('tip.unlockBuildings', { list: list(buildings) }));
     if (units.length) lines.push(t('tip.unlockUnits', { list: list(units) }));
     if (researches.length) lines.push(t('tip.unlockResearches', { list: list(researches) }));
+    lines.push(t('tip.popLimit', { value: change(data.POP_LIMIT[level], data.POP_LIMIT[age] - data.POP_LIMIT[level]) }));
     var met = RTS.research.needsMet(world, pid, next.needs);
     lines.push(t('tip.needs', {
       count: next.needs.count, have: met.have.length,
