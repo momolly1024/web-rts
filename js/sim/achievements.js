@@ -71,6 +71,7 @@
     reach('merciless', stat(world, pid, 'villagerKills'));
     reach('boarSnack', stat(world, pid, 'boarDeaths'));
     reach('butcher', stat(world, pid, 'slaughtered'));
+    reach('yangtao', stat(world, pid, 'sheepLost'));
     reach('demolisher', stat(world, pid, 'demolished'));
     reach('merchant', stat(world, pid, 'trades'));
     var res = world.players[pid].res;

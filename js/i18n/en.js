@@ -297,6 +297,7 @@
     'achievement.merciless': 'Labor Violation: took down {count} enemy villagers',
     'achievement.boarSnack': 'Boar Snack: {count} villagers lost to wild boar',
     'achievement.butcher': 'Shepherd’s Betrayal: slaughtered {count} of your own sheep',
+    'achievement.yangtao': 'Starfruit: your sheep defected to the enemy {count} time(s) and never looked baa-ck',
     'achievement.demolisher': 'Second Thoughts: demolished your own buildings {count} times',
     'achievement.merchant': 'Shrewd Trader: made {count} market trades',
     'achievement.hoarder': 'Miser: ended with {count} resources you can’t take with you',

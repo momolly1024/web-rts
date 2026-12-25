@@ -51,6 +51,7 @@
       if (!RTS.pen.penOf(world, a) && (a.owner === null || !nearestUnit(world, a, radius, a.owner))) {
         var u = nearestUnit(world, a, radius);
         if (u && u.owner !== a.owner) {
+          RTS.achievements.bump(world, a.owner, 'sheepLost');     // 中立的羊不記
           a.owner = u.owner;
           RTS.achievements.gainSheep(world, u.owner, a);
           halt(a);

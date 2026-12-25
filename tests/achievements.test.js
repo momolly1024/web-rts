@@ -100,3 +100,17 @@ test('成就：羊固定排第一，所有成就都有中英文字', () => {
     for (const language of RTS.i18n.LANGUAGES) assert.ok(RTS.locales[language]['achievement.' + id], language + ' ' + id);
   }
 });
+
+test('成就：自己的羊被敵人拿走解鎖楊桃；認領中立的羊不算', () => {
+  const world = arena(30);
+  keep(world);
+  const sheep = RTS.world.addAnimal(world, 'sheep', 5.5, 5.5);
+  const mine = unit(world, 'villager', 0, 6, 5);
+  assert.ok(runUntil(world, () => sheep.owner === 0, 100));
+  assert.ok(!ids(world, 0).includes('yangtao') && !ids(world, 1).includes('yangtao'));
+  RTS.world.remove(world, mine);
+  unit(world, 'villager', 1, Math.floor(sheep.x) + 1, Math.floor(sheep.y));
+  assert.ok(runUntil(world, () => sheep.owner === 1, 100));
+  assert.ok(ids(world, 0).includes('yangtao'));
+  assert.ok(!ids(world, 1).includes('yangtao'));
+});

@@ -297,6 +297,7 @@
     'achievement.merciless': '勞動部列管對象：撂倒 {count} 位敵方村民',
     'achievement.boarSnack': '野豬的點心：{count} 位村民被野豬拱走',
     'achievement.butcher': '牧羊人的背叛：親手宰了 {count} 隻自己的羊',
+    'achievement.yangtao': '楊桃：羊逃啦！{count} 次被敵人拐走，頭也不回地去別人家吃草',
     'achievement.demolisher': '蓋了又拆：拆掉自己的建築 {count} 次',
     'achievement.merchant': '奸商：在市場成交 {count} 筆',
     'achievement.hoarder': '守財奴：結束時還囤著 {count} 資源，帶不進墳墓',

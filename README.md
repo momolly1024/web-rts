@@ -329,6 +329,7 @@ Listed when a match ends. The sheep line always shows; the others only when earn
 | Labor Violation | Take down 10 enemy villagers |
 | Boar Snack | Lose a villager to a wild boar |
 | Shepherd's Betrayal | Slaughter 5 of your own sheep |
+| Starfruit | Lose a sheep to the enemy (a Chinese pun on "the sheep fled") |
 | Second Thoughts | Demolish your own buildings 3 times |
 | Shrewd Trader | Make 10 market trades |
 | Miser | End holding 2000 resources in total |
