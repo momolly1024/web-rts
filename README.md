@@ -232,6 +232,7 @@ Each side gets the same animals in mirrored positions.
 | Animal | Meat | Behaviour |
 |------|------|------|
 | Sheep | 90 food | Belongs to whoever comes within 3 tiles (marked with a ring and flag in the owner's color). Select it and right-click the ground to move it, or box-select it together with villagers. Cannot be taken while its owner stands next to it |
+| Piglet | 90 food | Claimed, moved, penned and slaughtered like sheep, but never breeds and does not count toward sheep achievements |
 | Deer | 130 food | Runs when startled, then needs a rest |
 | Wild boar | 260 food | Fights back; one villager will lose, hunt it in a group |
 

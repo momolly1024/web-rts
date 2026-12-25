@@ -253,6 +253,20 @@
     };
   }
 
+  // 幾何拼成的四腳動物走路：對角腿同步擺動，身體微微起伏
+  function trotter(g, body, legs, pace) {
+    var time = 0;
+    return {
+      group: g,
+      step: function (a, state, dt) {
+        time += dt;
+        var walking = state === 'move';
+        legs.forEach(function (l) { l.hip.rotation.x = walking ? Math.sin(time * pace) * 0.6 * l.phase : 0; });
+        body.position.y = walking ? Math.abs(Math.sin(time * pace)) * 0.025 : Math.sin(time * 2) * 0.006;
+      }
+    };
+  }
+
   // 野豬用幾何圖形拼：前高後低的駝背身體、背脊鬃毛、長鼻與上翹獠牙，和其他圓潤的家畜明顯不同
   function boar() {
     var S = RTS.shapes, g = new THREE.Group(), body = new THREE.Group(), legs = [];
@@ -293,21 +307,45 @@
       g.add(hip);
       legs.push({ hip: hip, phase: d[0] * d[1] });     // 對角的腿同步
     });
-    var time = 0;
-    return {
-      group: g,
-      step: function (a, state, dt) {
-        time += dt;
-        var walking = state === 'move';
-        legs.forEach(function (l) { l.hip.rotation.x = walking ? Math.sin(time * 12) * 0.6 * l.phase : 0; });
-        body.position.y = walking ? Math.abs(Math.sin(time * 12)) * 0.025 : Math.sin(time * 2) * 0.006;
-      }
-    };
+    return trotter(g, body, legs, 12);
+  }
+
+  // 粉紅小豬：大頭圓身、大眼睛、腮紅、捲尾巴
+  function piglet() {
+    var S = RTS.shapes, g = new THREE.Group(), body = new THREE.Group(), legs = [];
+    var SKIN = 0xf6a9bd, ROSE = 0xe0708c, BLUSH = 0xef7f9b, EYE = 0x14100e, SHINE = 0xffffff;
+    S.ball(body, 0.2, SKIN, 0, 0.27, -0.06).scale.set(1.05, 0.95, 1.15);
+    S.ball(body, 0.17, SKIN, 0, 0.36, 0.17);
+    var nose = S.cylinder(body, 0.072, 0.072, 0.07, ROSE, 0, 0, 0, 10);
+    nose.rotation.x = Math.PI / 2;
+    nose.position.set(0, 0.33, 0.34);
+    [-1, 1].forEach(function (side) {
+      S.ball(body, 0.013, EYE, side * 0.028, 0.33, 0.377);
+      var ear = S.cylinder(body, 0, 0.07, 0.13, ROSE, 0, 0, 0, 4);
+      ear.position.set(side * 0.11, 0.53, 0.17);
+      ear.rotation.z = -side * 0.55;
+      S.ball(body, 0.032, EYE, side * 0.075, 0.41, 0.31);
+      S.ball(body, 0.01, SHINE, side * 0.082, 0.428, 0.34);
+      S.ball(body, 0.03, BLUSH, side * 0.12, 0.33, 0.28);
+    });
+    var tail = S.arc(body, 0.05, 0.016, Math.PI * 1.6, ROSE);
+    tail.rotation.y = Math.PI / 2;
+    tail.position.set(0, 0.33, -0.31);
+    g.add(body);
+    [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (d) {
+      var hip = new THREE.Group();
+      hip.position.set(d[0] * 0.11, 0.13, d[1] * 0.11 - 0.02);
+      S.cylinder(hip, 0.05, 0.042, 0.13, ROSE, 0, -0.13, 0, 7);
+      g.add(hip);
+      legs.push({ hip: hip, phase: d[0] * d[1] });
+    });
+    return trotter(g, body, legs, 14);
   }
 
   // 一隻野生或圈養的動物
   function creature(e) {
     if (e.type === 'boar') return boar();
+    if (e.type === 'piglet') return piglet();
     var group = new THREE.Group(), b = beast(e.type, HEIGHT[e.type]);
     group.add(b.model);
     return {

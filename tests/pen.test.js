@@ -179,3 +179,29 @@ test('宰完一隻自己的羊、肉採完後，村民接著宰附近下一隻�
   assert.ok(runUntil(w, () => v.order.type === 'idle' || v.order.resource !== 'food', 4000));
   assert.ok(w.players[0].res.food >= 2 * RTS.data.animals.sheep.food - 20, '兩隻的肉都送回來了');
 });
+
+test('小豬：和羊一樣可認領、進圈，但不繁殖，也不算進羊的成就', () => {
+  const w = arena(30);
+  [0, 1].forEach(p => RTS.world.addBuilding(w, 'townCenter', p, 22, 1 + p * 4, true));
+  const pig = RTS.world.addAnimal(w, 'piglet', 5.5, 5.5);
+  unit(w, 'villager', 0, 6, 5);
+  assert.ok(runUntil(w, () => pig.owner === 0, 100));
+  assert.strictEqual(RTS.achievements.sheepCount(w, 0), 0);
+  const pen = RTS.world.addBuilding(w, 'pen', 0, 10, 10, true);
+  const pigs = [0, 1].map(i => {
+    const a = RTS.world.addAnimal(w, 'piglet', pen.x + 0.5 + i, pen.y + 0.5);
+    a.owner = 0;
+    return a;
+  });
+  assert.strictEqual(RTS.pen.flock(w, pen).length, pigs.length);
+  assert.strictEqual(RTS.pen.adults(w, pen), 0);
+  for (let i = 0; i < 1600; i++) RTS.game.step(w);
+  assert.ok(![...w.entities.values()].some(e => e.type === 'lamb'));
+});
+
+test('整場只有兩隻小豬', () => {
+  for (const seed of [1, 7, 42]) {
+    const w = RTS.game.create(seed);
+    assert.strictEqual([...w.entities.values()].filter(e => e.type === 'piglet').length, 2, 'seed ' + seed);
+  }
+});

@@ -183,15 +183,21 @@
     // wander：閒逛速度、離定點最遠距離（ownedRadius 為歸玩家後）、單次步長、停留秒數範圍
     animals: {
       sheep: {
-        behavior: 'herd', hp: 14, speed: 1.6, food: 90, vision: 3, claimRadius: 3,
+        behavior: 'herd', sheep: true, breeds: true, hp: 14, speed: 1.6, food: 90, vision: 3, claimRadius: 3,
         wander: { speed: 0.5, radius: 2.5, ownedRadius: 1.2, step: 1.2, pause: [3, 8] },
         armorType: 'animal', armor: { melee: 0, pierce: 0 }
       },
       // 牲畜圈長出的小黑羊：不能宰，grows 秒後長成白羊
       lamb: {
-        behavior: 'herd', young: true, hp: 8, speed: 1.4, food: 0, vision: 2, claimRadius: 3,
+        behavior: 'herd', sheep: true, young: true, hp: 8, speed: 1.4, food: 0, vision: 2, claimRadius: 3,
         grows: { into: 'sheep', time: 60 },
         wander: { speed: 0.4, radius: 2.5, ownedRadius: 1.2, step: 1, pause: [3, 8] },
+        armorType: 'animal', armor: { melee: 0, pierce: 0 }
+      },
+      // 粉紅小豬：認領、趕路、進圈、宰殺都和綿羊一樣，但不會繁殖，也不算進羊的成就
+      piglet: {
+        behavior: 'herd', hp: 14, speed: 1.6, food: 90, vision: 3, claimRadius: 3,
+        wander: { speed: 0.5, radius: 2.5, ownedRadius: 1.2, step: 1.2, pause: [3, 8] },
         armorType: 'animal', armor: { melee: 0, pierce: 0 }
       },
       deer: {
@@ -208,7 +214,7 @@
       }
     },
     // 開局每一方的動物：[種類, 數量, 離出生點最近距離, 最遠距離]
-    wildlife: [['sheep', 4, 5, 7], ['sheep', 2, 14, 20], ['deer', 4, 10, 14], ['boar', 2, 14, 19]],
+    wildlife: [['sheep', 4, 5, 7], ['sheep', 2, 14, 20], ['deer', 4, 10, 14], ['boar', 2, 14, 19], ['piglet', 1, 6, 9]],
 
     buildings: {
       townCenter: {

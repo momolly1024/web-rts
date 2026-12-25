@@ -51,9 +51,9 @@
       if (!RTS.pen.penOf(world, a) && (a.owner === null || !nearestUnit(world, a, radius, a.owner))) {
         var u = nearestUnit(world, a, radius);
         if (u && u.owner !== a.owner) {
-          RTS.achievements.bump(world, a.owner, 'sheepLost');     // 中立的羊不記
+          if (def(a).sheep) RTS.achievements.bump(world, a.owner, 'sheepLost');     // 中立的羊不記
           a.owner = u.owner;
-          RTS.achievements.gainSheep(world, u.owner, a);
+          if (def(a).sheep) RTS.achievements.gainSheep(world, u.owner, a);
           halt(a);
         }
       }
@@ -143,7 +143,7 @@
   function hurt(world, a, attacker, damage) {
     a.hp -= damage;
     if (a.hp <= 0) {
-      if (def(a).behavior === 'herd' && a.owner === attacker.owner) RTS.achievements.bump(world, a.owner, 'slaughtered');
+      if (def(a).sheep && a.owner === attacker.owner) RTS.achievements.bump(world, a.owner, 'slaughtered');
       die(world, a);
       return;
     }

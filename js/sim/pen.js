@@ -20,7 +20,7 @@
   }
 
   function adults(world, pen) {
-    return flock(world, pen).filter(function (a) { return !RTS.data.animals[a.type].young; }).length;
+    return flock(world, pen).filter(function (a) { return RTS.data.animals[a.type].breeds; }).length;
   }
 
   function full(world, pen) {

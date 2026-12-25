@@ -134,7 +134,7 @@
   }
 
   // 3D 模型比人形矮或高的血條高度（格的投影單位），未列出的用 1.22
-  var SOLID_LIFT = { cavalry: 1.5, lancer: 1.5, ram: 0.95, sheep: 0.9, lamb: 0.65, deer: 1.25, boar: 0.85 };
+  var SOLID_LIFT = { cavalry: 1.5, lancer: 1.5, ram: 0.95, sheep: 0.9, lamb: 0.65, deer: 1.25, boar: 0.85, piglet: 0.75 };
 
   function healthBar(ctx, cam, world, e) {
     var unit = e.w === undefined;

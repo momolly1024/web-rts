@@ -40,6 +40,24 @@
       disc(ctx, 0.19, -0.1, 0.09, 0.08, '#1f1b19');
       if (collar) disc(ctx, 0.13, -0.02, 0.05, 0.05, collar);
     },
+    // 粉紅小豬：圓身體、大耳朵、捲尾巴
+    piglet: function (ctx, collar) {
+      disc(ctx, 0, 0.17, 0.24, 0.07, 'rgba(0,0,0,0.25)', false);
+      legs(ctx, [-0.12, 0.09], 0.02, '#c9607f');
+      disc(ctx, -0.03, -0.04, 0.24, 0.18, '#f2a0b5');
+      disc(ctx, 0.13, -0.24, 0.05, 0.08, '#e0708c');
+      disc(ctx, 0.19, -0.12, 0.14, 0.13, '#f7b2c4');
+      disc(ctx, 0.28, -0.24, 0.05, 0.08, '#e0708c');
+      disc(ctx, 0.31, -0.09, 0.07, 0.055, '#e0708c');
+      disc(ctx, 0.19, -0.16, 0.022, 0.028, '#1c1a17', false);
+      ctx.beginPath();
+      ctx.arc(-0.3, -0.07, 0.05, 0, Math.PI * 1.7);
+      ctx.strokeStyle = '#c9607f';
+      ctx.lineWidth = 0.035;
+      ctx.stroke();
+      ctx.lineWidth = 1 / 36;
+      if (collar) disc(ctx, 0.11, -0.02, 0.055, 0.055, collar);
+    },
     deer: function (ctx) {
       disc(ctx, 0, 0.18, 0.32, 0.09, 'rgba(0,0,0,0.25)', false);
       legs(ctx, [-0.18, -0.08, 0.1, 0.19], -0.04, '#6e4a2c');

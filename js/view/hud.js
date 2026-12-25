@@ -79,7 +79,8 @@
       // 正在顯示錯誤訊息時不插播，免得玩家看不到指令為何失敗
       var busy = toastTimer > 0 && toastMessage && toastMessage.key.indexOf('error.') === 0;
       if (!busy && !claimHinted && claimed && now.some(function (id) { return claimed.indexOf(id) < 0; })) {
-        say('hint.sheepClaimed');
+        var fresh = RTS.world.get(app.world, now.filter(function (id) { return claimed.indexOf(id) < 0; })[0]);
+        say(fresh && fresh.type === 'piglet' ? 'hint.pigletClaimed' : 'hint.sheepClaimed');
         claimHinted = true;
       }
       claimed = now;
