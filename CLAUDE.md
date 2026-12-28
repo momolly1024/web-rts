@@ -7,7 +7,7 @@
 - 用繁體中文回覆使用者。
 - 實作前先用一兩句話說明理解與假設。
 - 不加套件與建置步驟，不要求安裝軟體。需能用 `file://` 開啟，所以用傳統 `<script>`，不用 ES modules。
-  唯一的外部內容是 3D 畫面用的 `js/vendor/`（three.js）與 `js/assets/`（打包素材，來源見該處 `CREDITS.md`）。
+  唯一的外部內容是 `js/vendor/`（three.js）與 `js/assets/`（3D 打包素材、`music/` 背景音樂，來源見該處 `CREDITS.md`）。
 - 模擬層 `js/sim/` 不依賴 DOM、不含顯示文字；錯誤回傳代碼。
 - 玩家看得到的文字同時加進 `js/i18n/zh-TW.js` 與 `js/i18n/en.js`。
 - 數值放 `js/data.js`；世界與螢幕座標轉換只放 `js/view/camera.js`。

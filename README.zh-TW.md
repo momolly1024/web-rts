@@ -305,7 +305,7 @@ Ctrl + 數字或 Alt + 數字儲存目前選取，按數字選取，連按兩下
 採集、建造、戰鬥、遭攻擊警告與最後一座主堡的崩塌有音效，由瀏覽器即時合成（沒有音檔）。
 除了警告，只聽得到畫面內的事件。上方列按鈕可關閉，設定會記住。
 
-背景音樂也是即時合成的原創小曲：平時是慢板撥弦，交戰時換成沉穩的銅管戰鼓曲，停戰約 8 秒後換回。上方「音樂」按鈕可單獨開關（會記住），第一次點擊或按鍵後才會出聲。
+背景音樂是兩首 CC0 曲子（[來源](js/assets/CREDITS.md)）：平時播 RandomMind 的 The Bard's Tale，交戰時換成 Spring Spring 的 War Theme，停戰約 8 秒後換回；兩首都從上次停下的地方接著播。上方「音樂」按鈕可單獨開關（會記住），第一次點擊或按鍵後才會出聲。
 
 ## 操作
 
@@ -440,7 +440,7 @@ js/view/                繪圖與輸入
   panel-fit.js          指令按鈕縮放
   sound-events.js       判斷這一幀該出哪些聲音
   sound.js              合成音效與開關設定
-  music.js              合成背景音樂（和平／戰鬥）與開關設定
+  music.js              播放背景音樂（和平／戰鬥）與開關設定
   view-picker.js        起始畫面的 3D／2D 選擇
   stats-panel.js        結束視窗的統計表與軍隊規模折線圖
   hud.js                資源列、面板、覆蓋視窗
@@ -458,6 +458,7 @@ js/view3d/              3D 畫面（場景畫在下層畫布，覆蓋資訊仍�
   terrain.js            地面、迷霧、地圖外景觀
   stage.js              鏡頭、燈光、場景與世界狀態同步
 js/assets/              打包好的 3D 素材（tools/build-assets.js 產生）
+js/assets/music/        背景音樂（OGG）
 js/vendor/              three.js r147、GLTFLoader、SkeletonUtils
 tools/                  素材打包腳本（只在更換素材時執行）
 js/main.js              啟動與主迴圈

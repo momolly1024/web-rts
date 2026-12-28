@@ -25,8 +25,10 @@
   });
   app.music = RTS.music.create({
     storage: function () { return window.localStorage; },
-    AudioContext: window.AudioContext || window.webkitAudioContext
+    Audio: window.Audio,
+    now: function () { return Date.now() / 1000; }
   });
+  document.addEventListener('visibilitychange', function () { app.music.setHidden(document.hidden); });
   if (RTS.view3d) RTS.view3d.start(document.getElementById('game3d'));
   app.hud = RTS.hud.create(app);
   app.notify = app.hud.notify;

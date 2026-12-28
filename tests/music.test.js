@@ -1,18 +1,62 @@
 'use strict';
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const { RTS, arena, unit, runUntil } = require('./helpers');
 require('../js/view/music.js');
 
-test('背景音樂：每小節 8 個音位，音高在合理範圍', () => {
-  for (const [mood, tune] of Object.entries(RTS.music.TUNES)) {
-    for (const bar of tune.bars) assert.strictEqual(bar.melody.length, 8, mood);
-    for (let step = 0; step < tune.bars.length * 8; step++) {
-      for (const n of RTS.music.notes(mood, step)) {
-        assert.ok(n.time > 0, mood);
-        if (n.midi !== undefined) assert.ok(n.midi >= 30 && n.midi <= 90, `${mood} ${n.midi}`);
-      }
-    }
+test('背景音樂：兩首曲子的檔案存在', () => {
+  for (const [mood, file] of Object.entries(RTS.music.TRACKS)) {
+    assert.ok(fs.existsSync(path.join(__dirname, '..', file)), `${mood} ${file}`);
   }
+});
+
+function fakeMusic(store) {
+  const made = {}, clock = { now: 100 };
+  function Audio(src) {
+    this.src = src; this.paused = true; this.currentTime = 0; made[src] = this;
+    this.play = () => { this.paused = false; };
+    this.pause = () => { this.paused = true; };
+  }
+  const music = RTS.music.create({
+    storage: () => ({ getItem: k => store[k], setItem: (k, v) => { store[k] = v; } }),
+    Audio, now: () => clock.now
+  });
+  const get = mood => made[RTS.music.TRACKS[mood]];
+  return { music, clock, get, made };
+}
+
+test('背景音樂：操作後才出聲，開戰換曲、停戰後換回並接續，新局從頭', () => {
+  const { music, clock, get, made } = fakeMusic({});
+  const world = arena(10), app = { world, human: 0 };
+  music.frame(app);
+  assert.strictEqual(Object.keys(made).length, 0, '使用者操作前不建立播放器');
+  music.unlock();
+  assert.ok(!get('calm').paused && get('calm').loop && !get('battle'), '戰鬥曲開打前不下載');
+  get('calm').currentTime = 12;
+  world.players[0].attacked = { time: world.time, x: 1, y: 1 };
+  music.frame(app);
+  assert.ok(get('calm').paused && !get('battle').paused);
+  world.time += 2;
+  clock.now += 9;
+  music.frame(app);
+  assert.ok(!get('calm').paused && get('battle').paused);
+  assert.strictEqual(get('calm').currentTime, 12);
+  music.frame({ world: arena(10), human: 0 });
+  assert.strictEqual(get('calm').currentTime, 0);
+});
+
+test('背景音樂：關閉或分頁在背景時暫停', () => {
+  const { music, get } = fakeMusic({});
+  music.unlock();
+  music.setHidden(true);
+  assert.ok(get('calm').paused);
+  music.setHidden(false);
+  assert.ok(!get('calm').paused);
+  music.toggle();
+  assert.ok(get('calm').paused);
+  music.toggle();
+  assert.ok(!get('calm').paused);
 });
 
 test('背景音樂：採集與打獵維持和平曲，攻擊對方才換戰鬥曲', () => {
@@ -35,7 +79,7 @@ test('背景音樂：採集與打獵維持和平曲，攻擊對方才換戰鬥�
 
 test('背景音樂：開關獨立記住；沒有音訊功能時不出錯', () => {
   const store = {};
-  const env = { storage: () => ({ getItem: k => store[k], setItem: (k, v) => { store[k] = v; } }) };
+  const env = { storage: () => ({ getItem: k => store[k], setItem: (k, v) => { store[k] = v; } }), now: () => 0 };
   const music = RTS.music.create(env);
   assert.ok(music.enabled());
   assert.strictEqual(music.toggle(), false);
