@@ -30,7 +30,7 @@
   }
 
   function label(ctx, text, x, y, size, color) {
-    ctx.font = 'bold ' + Math.max(11, size) + 'px "JetGothic TW", sans-serif';
+    ctx.font = 'bold ' + Math.max(11, size) + 'px "Game Sans", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 3;

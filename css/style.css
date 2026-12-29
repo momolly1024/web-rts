@@ -1,5 +1,8 @@
-/* 色盤取自紋章配色：深靛、橡木、黃銅、羊皮白。字型隨遊戲附上（JetGothic 台版），離線可用。 */
-@font-face { font-family: "JetGothic TW"; src: url("../js/assets/fonts/JetGothic-TW.woff2") format("woff2"); }
+/* 色盤取自紋章配色：深靛、橡木、黃銅、羊皮白。字型隨遊戲附上（思源黑體子集），離線可用。 */
+@font-face {
+  font-family: "Game Sans"; font-weight: 400 700;
+  src: url("../js/assets/fonts/NotoSansTC-subset.woff2") format("woff2");
+}
 
 :root {
   --ink: #14202b;
@@ -8,7 +11,7 @@
   --brass: #c9a24a;
   --vellum: #ece5d0;
   --alert: #ff8a6a;
-  --body: "JetGothic TW", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  --body: "Game Sans", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

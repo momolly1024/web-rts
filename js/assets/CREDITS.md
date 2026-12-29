@@ -14,8 +14,9 @@
 
 ## 字型
 
-`fonts/JetGothic-TW.woff2`（杰黑體台版 0.60，原檔未修改）：Transparence1，SIL OFL 1.1（[授權全文](LICENSE-jetgothic.txt)），
-來源 <https://github.com/Transparence1/JetGothic>。保留字型名稱 JetGothic：若裁字或修改字形，必須改用其他名稱。
+`fonts/NotoSansTC-subset.woff2`：思源黑體 Noto Sans TC（Adobe／Google），SIL OFL 1.1（[授權全文](LICENSE-notosanstc.txt)），
+來源 <https://fonts.google.com/noto/specimen/Noto+Sans+TC>。只含遊戲用到的字（清單 `fonts/chars.txt`），
+由 `node tools/subset-font.js` 透過 Google Fonts 產生。
 
 ## 背景音樂
 
