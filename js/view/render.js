@@ -161,7 +161,7 @@
     ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#fff3b0';
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "JetGothic TW", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(RTS.garrison.count(b)), p.x, p.y + 1);

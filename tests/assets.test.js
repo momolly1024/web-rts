@@ -24,7 +24,10 @@ test('頁面資源都用相對路徑且大小寫相符（可放在子路徑下�
     assert.ok(existsExact(ref), '找不到或大小寫不符 ' + ref);
   }
   const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
-  assert.ok(!/url\(|@import/.test(css), '樣式不引用外部資源');
+  assert.ok(!/@import/.test(css), '樣式不引用外部樣式表');
+  for (const [, url] of css.matchAll(/url\("?([^")]+)"?\)/g)) {
+    assert.ok(url.startsWith('../') && existsExact(url.slice(3)), '樣式只引用專案內的檔案 ' + url);
+  }
 });
 
 test('分頁圖示指向存在的 SVG 檔', () => {

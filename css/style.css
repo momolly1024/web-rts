@@ -1,4 +1,6 @@
-/* 色盤取自紋章配色：深靛、橡木、黃銅、羊皮白。字型用系統內建，離線可用。 */
+/* 色盤取自紋章配色：深靛、橡木、黃銅、羊皮白。字型隨遊戲附上（JetGothic 台版），離線可用。 */
+@font-face { font-family: "JetGothic TW"; src: url("../js/assets/fonts/JetGothic-TW.woff2") format("woff2"); }
+
 :root {
   --ink: #14202b;
   --slate: #223240;
@@ -6,12 +8,8 @@
   --brass: #c9a24a;
   --vellum: #ece5d0;
   --alert: #ff8a6a;
-  --display: "DFKai-SB", "BiauKai", "Noto Serif TC", serif;
-  --body: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  --body: "JetGothic TW", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
 }
-
-/* 楷體的拉丁字母像打字機，英文介面改用襯線標題字 */
-:root:lang(en) { --display: "Palatino Linotype", "Book Antiqua", Georgia, serif; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -74,7 +72,7 @@ button:disabled, button[aria-disabled="true"] { opacity: 0.45; cursor: not-allow
   gap: 16px; padding: 8px 16px; background: var(--ink); border-top: 3px solid var(--brass);
 }
 #panel section { min-width: 0; overflow: auto; }
-h1, h2 { font-family: var(--display); font-weight: 700; letter-spacing: 0.06em; }
+h1, h2 { font-weight: 700; letter-spacing: 0.06em; }
 h2 { font-size: 22px; color: var(--brass); }
 #sel-body { white-space: pre-line; font-size: 13px; line-height: 1.35; }
 #command { display: flex; flex-direction: column; gap: 6px; }

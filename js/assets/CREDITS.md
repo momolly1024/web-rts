@@ -12,6 +12,11 @@
 | 野豬（用豬模型染色） | Quaternius | CC0 1.0 | <https://poly.pizza/m/u35l6uP5vj> |
 | `js/vendor/`（three.js r147、GLTFLoader、SkeletonUtils） | three.js authors | MIT | <https://github.com/mrdoob/three.js> |
 
+## 字型
+
+`fonts/JetGothic-TW.woff2`（杰黑體台版 0.60，原檔未修改）：Transparence1，SIL OFL 1.1（[授權全文](LICENSE-jetgothic.txt)），
+來源 <https://github.com/Transparence1/JetGothic>。保留字型名稱 JetGothic：若裁字或修改字形，必須改用其他名稱。
+
 ## 背景音樂
 
 | 曲目 | 作者 | 授權 | 來源 | 處理 |

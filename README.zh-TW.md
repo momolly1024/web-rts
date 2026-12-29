@@ -459,6 +459,7 @@ js/view3d/              3D 畫面（場景畫在下層畫布，覆蓋資訊仍�
   stage.js              鏡頭、燈光、場景與世界狀態同步
 js/assets/              打包好的 3D 素材（tools/build-assets.js 產生）
 js/assets/music/        背景音樂（OGG）
+js/assets/fonts/        介面字型（杰黑體台版，WOFF2）
 js/vendor/              three.js r147、GLTFLoader、SkeletonUtils
 tools/                  素材打包腳本（只在更換素材時執行）
 js/main.js              啟動與主迴圈
