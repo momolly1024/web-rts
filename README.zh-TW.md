@@ -452,6 +452,8 @@ js/view3d/              3D 畫面（場景畫在下層畫布，覆蓋資訊仍�
   effects.js            釣具與漁獲、投石器石彈、主堡倒塌的落石與塵浪
   assets.js             解析打包的模型、共用材質
   shapes.js             幾何圖形小工具
+  textures.js           canvas 畫出的磚石、木板、茅草、灰泥貼圖
+  houses.js             房屋模型（開局共用一種，升級後三民族各一種）
   buildings.js          建築外觀（時代、民族、轉向、工地）
   structures.js         城牆、城門、天然物件、攻城器械
   actors.js             單位與動物的模型和動作

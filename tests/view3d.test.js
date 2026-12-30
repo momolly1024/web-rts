@@ -86,3 +86,11 @@ test('3D 主堡倒塌：落石不鑽進地面，最後停成瓦礫堆', () => {
     assert.strictEqual(chunk(i, 6, 4).y, 0);
   }
 });
+
+test('3D 房屋：開局三民族同款，升級後各民族不同', () => {
+  require('../js/view3d/houses.js');
+  const style = RTS.houses3d.style;
+  const civs = ['greenwood', 'ironrock', 'goldplain'];
+  assert.deepStrictEqual(civs.map(c => style(c, 0)), ['thatch', 'thatch', 'thatch']);
+  for (const age of [1, 2]) assert.deepStrictEqual(civs.map(c => style(c, age)), ['log', 'stone', 'tile']);
+});

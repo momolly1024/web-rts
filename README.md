@@ -512,6 +512,8 @@ js/view3d/              3D scene on the lower canvas; js/view/ still draws the o
   effects.js            Fishing tackle, catches, catapult shots and the collapsing town center
   assets.js             Parses packed models, shared materials
   shapes.js             Geometry helpers
+  textures.js           Brick, wood, thatch and plaster textures drawn on a canvas
+  houses.js             House models (one shared style at the start, one per people after)
   buildings.js          Buildings (age, people, facing, construction site)
   structures.js         Walls, gates, natural objects, siege engines
   actors.js             Unit and animal models and animation

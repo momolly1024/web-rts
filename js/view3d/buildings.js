@@ -11,7 +11,6 @@
 
   // [模型名稱, 佔地比例, 最高高度]
   var SIMPLE = {
-    house: ['home_A', 0.95, 1.45],
     blacksmith: ['blacksmith', 0.95, 1.4],
     barracks: ['barracks', 0.97, 1.8],
     lumberCamp: ['lumbermill', 0.97, 1.3],
@@ -191,6 +190,8 @@
       flag(body, look, -w / 2 + 0.15, -w / 2 + 0.15, 0.7);
     } else if (type === 'tower') {
       tower(body, look, w);
+    } else if (type === 'house') {
+      body.add(RTS.houses3d.create(look));
     } else if (SIMPLE[type]) {
       var s = SIMPLE[type];
       place(body, s[0], look, w * s[1], s[2], type === 'stable' ? -w * 0.1 : 0, type === 'stable' || type === 'siegeWorkshop' ? -w * 0.12 : 0);
@@ -198,7 +199,7 @@
     } else {
       RTS.shapes.box(body, w * 0.8, 0.8, w * 0.8, hex(RTS.data.players[look.owner].color));
     }
-    if (look.stage < 0 && type !== 'farm' && type !== 'pen' && type !== 'tower') civMark(body, look.civ, w);
+    if (look.stage < 0 && type !== 'farm' && type !== 'pen' && type !== 'tower' && type !== 'house') civMark(body, look.civ, w);
     body.rotation.y = site ? 0 : (look.dir || 0) * Math.PI / 2;     // 城門工地已照占地排好
     group.add(body);
     return group;
