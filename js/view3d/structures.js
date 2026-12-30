@@ -1,60 +1,9 @@
-// 城牆、城門、天然物件與攻城器械：用幾何圖形拼成（石頭與樹用素材）。原點在地面中心。
+// 天然物件與攻城器械：用幾何圖形拼成（石頭與樹用素材）。原點在地面中心。
 (function () {
   'use strict';
   var RTS = globalThis.RTS || (globalThis.RTS = {});
 
   var WOOD = 0x8a5f36, WOOD_DARK = 0x5f4126, IRON = 0x50545b, STONE = 0x9aa0a6;
-
-  function merlons(group, stone, length, y, alongX) {
-    var S = RTS.shapes, n = Math.max(1, Math.round(length / 0.34));
-    for (var i = 0; i < n; i++) {
-      var at = -length / 2 + (i + 0.5) * length / n;
-      S.box(group, 0.17, 0.14, 0.17, stone, alongX ? at : 0, y, alongX ? 0 : at);
-    }
-  }
-
-  // links：四個方向是否接著牆或城門 { e, w, s, n }
-  function wall(look, links) {
-    var S = RTS.shapes, g = new THREE.Group(), stone = RTS.buildings3d.stoneColor(look.civ);
-    var team = parseInt(RTS.data.players[look.owner].color.slice(1), 16);
-    S.box(g, 0.56, 0.78, 0.56, stone);
-    S.box(g, 0.64, 0.08, 0.64, stone, 0, 0.78);
-    S.box(g, 0.18, 0.16, 0.18, stone, 0, 0.86);
-    S.box(g, 0.2, 0.05, 0.2, team, 0, 1.02);
-    [['e', 1, 0], ['w', -1, 0], ['s', 0, 1], ['n', 0, -1]].forEach(function (d) {
-      if (!links[d[0]]) return;
-      var arm = new THREE.Group(), alongX = d[2] === 0;
-      S.box(arm, alongX ? 0.52 : 0.34, 0.6, alongX ? 0.34 : 0.52, stone);
-      merlons(arm, stone, 0.5, 0.6, alongX);
-      arm.position.set(d[1] * 0.26, 0, d[2] * 0.26);
-      g.add(arm);
-    });
-    return g;
-  }
-
-  // 4 格長的城門：兩端石塔、中間拱樑與木門。先沿 x 組好，直向時轉 90 度
-  function gate(look, w, h) {
-    var S = RTS.shapes, g = new THREE.Group(), stone = RTS.buildings3d.stoneColor(look.civ);
-    var team = parseInt(RTS.data.players[look.owner].color.slice(1), 16);
-    var length = Math.max(w, h), end = length / 2 - 0.45;
-    [-1, 1].forEach(function (side) {
-      S.box(g, 0.82, 1.15, 0.82, stone, side * end);
-      S.box(g, 0.92, 0.1, 0.92, stone, side * end, 1.15);
-      S.cylinder(g, 0, 0.6, 0.5, team, side * end, 1.25, 0, 4).rotation.y = Math.PI / 4;
-    });
-    S.box(g, length - 1.6, 0.28, 0.5, stone, 0, 0.85);
-    merlons(g, stone, length - 1.7, 1.13, true);
-    // 兩扇敞開的木門，自己人走得過去
-    [-1, 1].forEach(function (side) {
-      var door = S.box(g, 0.08, 0.8, 0.55, WOOD, side * (end - 0.48), 0, 0.3);
-      door.rotation.y = side * 0.25;
-    });
-    S.box(g, length - 1.6, 0.02, 0.6, 0xb59a6b);
-    if (h > w) g.rotation.y = Math.PI / 2;
-    var holder = new THREE.Group();
-    holder.add(g);
-    return holder;
-  }
 
   function scenic(name, width, height, turn) {
     var object = RTS.shapes.fit(name, RTS.assets3d.prop(name), width, height);
@@ -168,5 +117,5 @@
     return g;
   }
 
-  RTS.structures3d = { wall: wall, gate: gate, node: node, ram: ram, catapult: catapult };
+  RTS.structures3d = { node: node, ram: ram, catapult: catapult };
 })();

@@ -513,9 +513,11 @@ js/view3d/              3D scene on the lower canvas; js/view/ still draws the o
   assets.js             Parses packed models, shared materials
   shapes.js             Geometry helpers
   textures.js           Brick, wood, thatch and plaster textures drawn on a canvas
-  houses.js             House models (one shared style at the start, one per people after)
-  buildings.js          Buildings (age, people, facing, construction site)
-  structures.js         Walls, gates, natural objects, siege engines
+  kit.js                Building styles and shared parts (walls, roofs, towers, mesh merging)
+  models-civil.js       Town center, house and economy buildings
+  models-military.js    Military and defensive buildings, construction sites
+  buildings.js          Picks, caches and places building models
+  structures.js         Natural objects, siege engines
   actors.js             Unit and animal models and animation
   terrain.js            Ground, fog, scenery outside the map
   stage.js              Camera, lights, keeping the scene in step with the world

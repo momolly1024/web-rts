@@ -1,4 +1,4 @@
-// 房屋用的程序貼圖與材質（磚石、木板、茅草、灰泥），用 canvas 畫出，不需圖檔。
+// 建築用的程序貼圖與材質（磚石、木板、茅草、灰泥），用 canvas 畫出，不需圖檔。
 (function () {
   'use strict';
   var RTS = globalThis.RTS || (globalThis.RTS = {});
@@ -72,9 +72,13 @@
     sandstone: function (g) { bricks(g, '#b59a72', '#8a7250', 56, 32, 0.25); },
     slate: function (g) { bricks(g, '#47515e', '#232830', 36, 24, 0.3); },
     tile: function (g) { bricks(g, '#a8482c', '#6a2a18', 28, 36, 0.35); },
-    timber: function (g) { planks(g, '#6e4a2c', 36, false); },
-    bark: function (g) { planks(g, '#7d5533', 48, true); },
-    shingle: function (g) { planks(g, '#5a4330', 22, true); },
+    greystone: function (g) { bricks(g, '#8d8a82', '#605d56', 64, 32, 0.2); },
+    paving: function (g) { bricks(g, '#77736a', '#55524b', 48, 48, 0.25); },
+    blacktile: function (g) { planks(g, '#3c434a', 20, true); },
+    lime: function (g) { plaster(g, '#cfc7b4'); },
+    dirt: function (g) { plaster(g, '#8c7656'); },
+    sand: function (g) { plaster(g, '#b09a70'); },
+    reddoor: function (g) { planks(g, '#7c2f22', 32, true); },
     door: function (g) { planks(g, '#7a5232', 32, true); }
   };
 

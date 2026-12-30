@@ -25,4 +25,4 @@
 | 和平曲 `music/bards-tale.ogg`（Medieval: The Bard's Tale，循環版） | RandomMind | CC0 1.0 | <https://opengameart.org/content/medieval-the-bards-tale> | 由 WAV 轉成 OGG |
 | 戰鬥曲 `music/war-theme.ogg`（War Theme，`war theme.ogg`） | Spring Spring | CC0 1.0 | <https://opengameart.org/content/war-theme> | 原檔 |
 
-城牆、城門、攻城器械、武器、漿果叢等沒有對應素材的部分，由 `js/view3d/` 以幾何圖形組成。
+建築、攻城器械、武器、漿果叢等，由 `js/view3d/` 以幾何圖形組成。

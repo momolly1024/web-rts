@@ -120,8 +120,8 @@
       key = [e.type, e.owner, civ, age, e.dir, e.w, stage, variant, dimmed, links && [links.e, links.w, links.s, links.n]].join('|');
       make = function () {
         var look = { owner: e.owner, civ: civ, age: age || 0, dir: e.dir, h: e.h, stage: stage, variant: variant };
-        if (stage < 0 && e.type === 'wall') return RTS.structures3d.wall(look, links);
-        if (stage < 0 && e.type === 'gate') return RTS.structures3d.gate(look, e.w, e.h);
+        if (stage < 0 && e.type === 'wall') return RTS.buildings3d.wall(look, links);
+        if (stage < 0 && e.type === 'gate') return RTS.buildings3d.gate(look, e.w, e.h);
         return RTS.buildings3d.create(e.type, e.w, look);
       };
     }
@@ -238,7 +238,7 @@
       if (spot) {
         var area = RTS.world.footprint(app.placement, spot.dir);
         var look = { owner: app.human, civ: civ, age: age, dir: spot.dir, stage: -1, variant: '' };
-        view.ghost = app.placement === 'gate' ? RTS.structures3d.gate(look, area.w, area.h)
+        view.ghost = app.placement === 'gate' ? RTS.buildings3d.gate(look, area.w, area.h)
           : RTS.buildings3d.create(app.placement, area.w, look);
         view.ghost.userData.area = area;
         view.ghost.traverse(function (o) {

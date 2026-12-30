@@ -453,9 +453,11 @@ js/view3d/              3D 畫面（場景畫在下層畫布，覆蓋資訊仍�
   assets.js             解析打包的模型、共用材質
   shapes.js             幾何圖形小工具
   textures.js           canvas 畫出的磚石、木板、茅草、灰泥貼圖
-  houses.js             房屋模型（開局共用一種，升級後三民族各一種）
-  buildings.js          建築外觀（時代、民族、轉向、工地）
-  structures.js         城牆、城門、天然物件、攻城器械
+  kit.js                建築風格與共用零件（牆身、屋頂、塔、併網格）
+  models-civil.js       城鎮中心、房屋與經濟建築
+  models-military.js    軍事與防禦建築、工地
+  buildings.js          挑選、快取、擺放建築模型
+  structures.js         天然物件、攻城器械
   actors.js             單位與動物的模型和動作
   terrain.js            地面、迷霧、地圖外景觀
   stage.js              鏡頭、燈光、場景與世界狀態同步

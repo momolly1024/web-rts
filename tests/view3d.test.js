@@ -87,10 +87,18 @@ test('3D 主堡倒塌：落石不鑽進地面，最後停成瓦礫堆', () => {
   }
 });
 
-test('3D 房屋：開局三民族同款，升級後各民族不同', () => {
-  require('../js/view3d/houses.js');
-  const style = RTS.houses3d.style;
+test('3D 建築風格：開局三民族同款，升級後各民族不同', () => {
+  require('../js/view3d/kit.js');
+  const style = RTS.kit3d.style;
   const civs = ['greenwood', 'ironrock', 'goldplain'];
   assert.deepStrictEqual(civs.map(c => style(c, 0)), ['thatch', 'thatch', 'thatch']);
-  for (const age of [1, 2]) assert.deepStrictEqual(civs.map(c => style(c, age)), ['log', 'stone', 'tile']);
+  for (const age of [1, 2]) assert.deepStrictEqual(civs.map(c => style(c, age)), ['east', 'stone', 'tile']);
+});
+
+test('3D 模型：每種建築都有對應的模型', () => {
+  require('../js/view3d/models-civil.js');
+  require('../js/view3d/models-military.js');
+  for (const type of Object.keys(RTS.data.buildings).concat(['construction'])) {
+    assert.strictEqual(typeof (RTS.modelsCivil[type] || RTS.modelsMilitary[type]), 'function', type);
+  }
 });
